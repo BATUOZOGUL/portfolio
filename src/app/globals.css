@@ -1,0 +1,265 @@
+@import "tailwindcss";
+
+/* Dark is the default identity. Light is selected separately, not inverted. */
+:root {
+  color-scheme: dark;
+  --bg: #080d16;
+  --bg-raised: #101827;
+  --surface: #151f30;
+  --surface-hover: #1b273b;
+  --line: #223047;
+  --line-strong: #3a4c69;
+  --ink: #f4f7fb;
+  --ink-soft: #a3b1c6;
+  --accent: #39d0ba;
+  --accent-contrast: #06201c;
+  --blue: #6ea8fe;
+  --good: #4fce96;
+  --warn: #f0b44c;
+  --bad: #ff8a80;
+  --series-1: #1fa693;
+  --series-2: #5a8fee;
+  --series-3: #d9822b;
+  --shadow-panel: 0 24px 60px -32px rgb(0 0 0 / 0.7);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f6f8fb;
+  --bg-raised: #ecf0f6;
+  --surface: #ffffff;
+  --surface-hover: #f3f6fa;
+  --line: #d8dfe9;
+  --line-strong: #a9b6c8;
+  --ink: #0d1624;
+  --ink-soft: #4a5a71;
+  --accent: #08756a;
+  --accent-contrast: #ffffff;
+  --blue: #2560c4;
+  --good: #0c7249;
+  --warn: #8a5600;
+  --bad: #b3261e;
+  --series-1: #0f9d8a;
+  --series-2: #2f6fd6;
+  --series-3: #d9730d;
+  --shadow-panel: 0 24px 50px -36px rgb(13 22 36 / 0.35);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-raised: var(--bg-raised);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-accent: var(--accent);
+  --color-accent-contrast: var(--accent-contrast);
+  --color-blue: var(--blue);
+  --color-good: var(--good);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
+  --color-series-3: var(--series-3);
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --radius-panel: 0.625rem;
+  --radius-control: 0.375rem;
+  --radius-tag: 0.1875rem;
+  --shadow-panel: var(--shadow-panel);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    /* Archivo sets a narrow space, which closes up after letters such as "P". */
+    word-spacing: 0.05em;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: var(--radius-tag);
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--accent) 35%, transparent);
+  }
+
+  button:not(:disabled),
+  select:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  input,
+  select,
+  textarea {
+    /* Below 16px, iOS zooms the page when a field receives focus. */
+    font-size: 1rem;
+  }
+
+  @media (width >= 48rem) {
+    input,
+    select,
+    textarea {
+      font-size: 0.875rem;
+    }
+  }
+}
+
+/* Headings use Archivo's width axis: wide and firm, like a nameplate. */
+@utility display {
+  font-stretch: 116%;
+  font-weight: 640;
+  letter-spacing: -0.022em;
+  line-height: 1.06;
+  text-wrap: balance;
+}
+
+@utility heading {
+  font-stretch: 108%;
+  font-weight: 620;
+  letter-spacing: -0.012em;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+@utility page-width {
+  width: 100%;
+  max-width: 78rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+
+  @media (width >= 48rem) {
+    padding-inline: 2.5rem;
+  }
+}
+
+@utility panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+}
+
+@utility control {
+  min-height: 2.5rem;
+  padding: 0.375rem 0.75rem;
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  color: var(--ink);
+
+  &::placeholder {
+    color: var(--ink-soft);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+  }
+}
+
+@utility text-link {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  transition: text-decoration-thickness 120ms;
+
+  &:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+/* The showcase already ends with a line, so the next chapter needs none. */
+.showcase + section > div {
+  border-top: 0;
+}
+
+/* Drawer: a native dialog that slides in from the side. */
+.drawer {
+  margin: 0 0 0 auto;
+  height: 100dvh;
+  max-height: none;
+  width: min(30rem, 100vw);
+  max-width: none;
+  translate: 100% 0;
+  transition:
+    translate 220ms ease-out,
+    overlay 220ms allow-discrete,
+    display 220ms allow-discrete;
+}
+
+.drawer[open] {
+  translate: 0 0;
+
+  @starting-style {
+    translate: 100% 0;
+  }
+}
+
+.drawer::backdrop {
+  background: rgb(4 8 14 / 0.6);
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+
+::view-transition-old(.page) {
+  animation: page-out 120ms ease-in both;
+}
+
+::view-transition-new(.page) {
+  animation: page-in 220ms 80ms ease-out both;
+}
+
+@keyframes skeleton {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  ::before,
+  ::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+@keyframes scan {
+  from {
+    translate: 0 -100%;
+  }
+}

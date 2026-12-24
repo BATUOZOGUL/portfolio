@@ -1,0 +1,171 @@
+import type { BankLine, OpenItem } from "./match";
+
+/** Every party, reference and amount below is fictional. */
+export const OPEN_ITEMS: readonly OpenItem[] = [
+  {
+    id: "s1",
+    reference: "INV-2081",
+    party: "Veldkamp Touring",
+    issuedOn: "2026-11-02",
+    openAmount: 125_000,
+  },
+  {
+    id: "p1",
+    reference: "HB-4417",
+    party: "Halvorsen Bikes",
+    issuedOn: "2026-10-20",
+    openAmount: -432_000,
+  },
+  {
+    id: "p2",
+    reference: "NP-901",
+    party: "Noordlicht Parts",
+    issuedOn: "2026-10-28",
+    openAmount: -84_250,
+  },
+  {
+    id: "p3",
+    reference: "NP-914",
+    party: "Noordlicht Parts",
+    issuedOn: "2026-11-01",
+    openAmount: -61_310,
+  },
+  {
+    id: "p4",
+    reference: "NP-922",
+    party: "Noordlicht Parts",
+    issuedOn: "2026-11-05",
+    openAmount: -72_900,
+  },
+  {
+    id: "p5",
+    reference: "TC-3308",
+    party: "Tessel Coatings",
+    issuedOn: "2026-10-30",
+    openAmount: -98_000,
+  },
+  {
+    id: "c1",
+    reference: "TC-CN-41",
+    party: "Tessel Coatings",
+    issuedOn: "2026-11-04",
+    openAmount: 14_520,
+  },
+  {
+    id: "s2",
+    reference: "INV-2090",
+    party: "Oosterling Couriers",
+    issuedOn: "2026-11-09",
+    openAmount: 64_990,
+  },
+  {
+    id: "s3",
+    reference: "INV-2092",
+    party: "Marrow & Finch",
+    issuedOn: "2026-11-09",
+    openAmount: 41_995,
+  },
+  {
+    id: "s4",
+    reference: "INV-2093",
+    party: "Dekkerhof Racing",
+    issuedOn: "2026-11-10",
+    openAmount: 88_000,
+  },
+  {
+    id: "s5",
+    reference: "INV-2096",
+    party: "Lindqvist Rentals",
+    issuedOn: "2026-11-06",
+    openAmount: 35_000,
+  },
+  {
+    id: "s6",
+    reference: "INV-2097",
+    party: "Brouwhuis Transport",
+    issuedOn: "2026-11-06",
+    openAmount: 35_000,
+  },
+  {
+    id: "s7",
+    reference: "INV-2099",
+    party: "Aldersea Motors",
+    issuedOn: "2026-11-11",
+    openAmount: 61_250,
+  },
+  {
+    id: "p6",
+    reference: "RK-0552",
+    party: "Rookmaker Tools",
+    issuedOn: "2026-11-03",
+    openAmount: -74_606,
+  },
+];
+
+export const BANK_LINES: readonly BankLine[] = [
+  {
+    id: "b01",
+    bookedOn: "2026-11-04",
+    amount: 125_000,
+    description: "Veldkamp Touring INV-2081",
+  },
+  {
+    id: "b02",
+    bookedOn: "2026-11-05",
+    amount: -150_000,
+    description: "Halvorsen Bikes HB-4417 first instalment",
+  },
+  {
+    id: "b03",
+    bookedOn: "2026-11-09",
+    amount: -218_460,
+    description: "Noordlicht Parts invoices October",
+  },
+  {
+    id: "b04",
+    bookedOn: "2026-11-10",
+    amount: -83_480,
+    description: "Tessel Coatings TC-3308 less credit",
+  },
+  {
+    id: "b05",
+    bookedOn: "2026-11-12",
+    amount: 192_645,
+    description: "PayLane settlement 88120",
+    settlement: {
+      provider: "PayLane",
+      fee: 2_340,
+      references: ["INV-2090", "INV-2092", "INV-2093"],
+    },
+  },
+  {
+    id: "b06",
+    bookedOn: "2026-11-13",
+    amount: 35_000,
+    description: "Transfer, thank you",
+  },
+  {
+    id: "b07",
+    bookedOn: "2026-11-16",
+    amount: 61_250,
+    description: "Aldersea Motors INV-2099",
+  },
+  {
+    id: "b08",
+    bookedOn: "2026-11-17",
+    amount: 61_250,
+    description: "Aldersea Motors INV-2099",
+  },
+  {
+    id: "b09",
+    bookedOn: "2026-11-18",
+    amount: -76_406,
+    description: "Rookmaker Tools RK-0552",
+  },
+  {
+    id: "b10",
+    bookedOn: "2026-11-20",
+    amount: -1_890,
+    description: "Account charges November",
+  },
+];
