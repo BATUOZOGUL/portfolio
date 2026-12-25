@@ -5,6 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:static": "node scripts/build-static.mjs",
+    "preview:static": "npx --yes wrangler@4.177.0 dev --port 4180",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
