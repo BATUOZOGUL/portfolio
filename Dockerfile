@@ -8,7 +8,7 @@ RUN npm ci
 FROM node:24-alpine AS build
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
-ENV BUILD_STANDALONE=1
+ENV BUILD_OUTPUT=standalone
 COPY --from=dependencies /app/node_modules ./node_modules
 COPY . .
 # The address becomes part of the pages, so a new address needs a new build.

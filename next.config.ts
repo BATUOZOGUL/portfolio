@@ -1,14 +1,11 @@
 import type { NextConfig } from "next";
+import securityHeaders from "./security-headers.json";
 
-const securityHeaders = [
-  { key: "X-Content-Type-Options", value: "nosniff" },
-  { key: "X-Frame-Options", value: "DENY" },
-  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  {
-    key: "Permissions-Policy",
-    value: "camera=(), microphone=(), geolocation=()",
-  },
-];
+/*
+ * The build has three forms: the default for `npm start`, "standalone" for the
+ * Docker image, and "export" for a host that only serves files.
+ */
+const output = process.env.BUILD_OUTPUT as NextConfig["output"];
 
 /*
  * Cache Components stays off on purpose. Every page is static, so it adds
@@ -17,8 +14,7 @@ const securityHeaders = [
  */
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  // The Docker image needs a self-contained server. `npm start` does not support it.
-  output: process.env.BUILD_STANDALONE ? "standalone" : undefined,
+  output,
   turbopack: {
     rules: {
       "*.css": {
@@ -27,9 +23,19 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
-  },
+  // Without a Next.js server, scripts/build-static.mjs passes these to the host.
+  headers:
+    output === "export"
+      ? undefined
+      : async () => [
+          {
+            source: "/:path*",
+            headers: Object.entries(securityHeaders).map(([key, value]) => ({
+              key,
+              value,
+            })),
+          },
+        ],
 };
 
 export default nextConfig;

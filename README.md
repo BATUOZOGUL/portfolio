@@ -118,9 +118,14 @@ Accessibility, best practices and SEO scored 100 on these pages. On desktop sett
 
 ## Deployment
 
-The site needs no database and no secrets. It is prepared for a server of your own with Docker: `compose.yaml` starts the site behind Caddy, which arranges HTTPS. [docs/deployment.md](docs/deployment.md) describes every step.
+The site needs no database and no secrets. It is prepared for two kinds of hosting:
 
-GitHub Actions builds the same containers for each pull request and checks the pages, the redirects and the CV through HTTPS.
+| Host                                       | How it works                                                                |
+| ------------------------------------------ | --------------------------------------------------------------------------- |
+| [Cloudflare](docs/cloudflare.md)           | `npm run build:static` turns every page into a file; no server is needed    |
+| [A server of your own](docs/deployment.md) | `compose.yaml` starts the site in Docker behind Caddy, which arranges HTTPS |
+
+GitHub Actions tries both for each pull request. It compares every file with what Cloudflare's local server returns, and checks the containers through HTTPS.
 
 Any other host that supports Next.js works with `npm run build` and `npm start`. Set `NEXT_PUBLIC_SITE_URL` to the final address before the build, because it becomes part of the pages.
 
