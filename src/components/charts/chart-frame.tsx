@@ -13,6 +13,8 @@ interface ChartFrameProps {
   title: string;
   description?: string;
   series: readonly Series[];
+  /** Set this when the table has more columns than the legend needs. */
+  legend?: readonly Series[];
   categoryLabel: string;
   rows: readonly { category: string; values: Record<string, number> }[];
   format: (value: number) => string;
@@ -24,6 +26,7 @@ export function ChartFrame({
   title,
   description,
   series,
+  legend = series,
   categoryLabel,
   rows,
   format,
@@ -49,9 +52,9 @@ export function ChartFrame({
           {isTable ? "Chart" : "Table"}
         </Button>
       </figcaption>
-      {series.length > 1 ? (
+      {legend.length > 1 ? (
         <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-soft">
-          {series.map(({ key, label, color }) => (
+          {legend.map(({ key, label, color }) => (
             <li key={key} className="flex items-center gap-2">
               <span
                 aria-hidden

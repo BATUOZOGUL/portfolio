@@ -85,11 +85,11 @@ export default function DealershipErpPage() {
       </Chapter>
 
       <Showcase
-        id="demo"
+        demo="dealership-erp"
         title="A miniature you can operate"
         intro="The modules share one state. Sell a motorcycle and an invoice appears in Finance. Complete the tyre job in the workshop and see why it is refused."
       >
-        <LazyDemo name="erp" />
+        <LazyDemo slug="dealership-erp" />
       </Showcase>
 
       <Chapter title="Technical challenges">

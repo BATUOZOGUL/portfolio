@@ -5,6 +5,7 @@ import { DemoPreviews } from "@/components/home/demo-previews";
 import { EventRipple } from "@/components/home/event-ripple";
 import { ExperienceTimeline } from "@/components/home/experience-timeline";
 import { Hero } from "@/components/home/hero";
+import { PlannerFeature } from "@/components/home/planner-feature";
 import { SelectedProjects } from "@/components/home/selected-projects";
 import { SkillsTable } from "@/components/home/skills-table";
 import { JsonLd } from "@/components/json-ld";
@@ -114,7 +115,10 @@ export default function HomePage() {
         title="Research and data projects"
         className="border-t border-line"
       >
-        <SelectedProjects />
+        <div className="grid gap-12 lg:gap-16">
+          <PlannerFeature />
+          <SelectedProjects />
+        </div>
       </Section>
 
       <Section

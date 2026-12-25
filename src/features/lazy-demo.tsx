@@ -1,8 +1,10 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState } from "react";
+import type { ComponentType } from "react";
 import { ErrorBoundary } from "@/components/ui/error-boundary";
+import { WhenNear } from "@/components/ui/when-near";
+import type { ProjectSlug } from "@/content/projects";
 
 function DemoSkeleton() {
   return (
@@ -22,62 +24,58 @@ function DemoSkeleton() {
 }
 
 const DEMOS = {
-  erp: dynamic(() => import("./erp/erp-demo").then((m) => m.ErpDemo), {
-    ssr: false,
-    loading: DemoSkeleton,
-  }),
-  documents: dynamic(
+  "dealership-erp": dynamic(
+    () => import("./erp/erp-demo").then((m) => m.ErpDemo),
+    {
+      ssr: false,
+      loading: DemoSkeleton,
+    },
+  ),
+  "document-intelligence": dynamic(
     () => import("./documents/document-demo").then((m) => m.DocumentDemo),
     { ssr: false, loading: DemoSkeleton },
   ),
-  reconciliation: dynamic(
+  "financial-reconciliation": dynamic(
     () =>
       import("./reconciliation/reconciliation-demo").then(
         (m) => m.ReconciliationDemo,
       ),
     { ssr: false, loading: DemoSkeleton },
   ),
-  mobility: dynamic(
+  "mobility-data-analysis": dynamic(
     () => import("./mobility/mobility-demo").then((m) => m.MobilityDemo),
     { ssr: false, loading: DemoSkeleton },
   ),
-  graph: dynamic(() => import("./graph/graph-demo").then((m) => m.GraphDemo), {
-    ssr: false,
-    loading: DemoSkeleton,
-  }),
-  threshold: dynamic(
+  "graph-colouring": dynamic(
+    () => import("./graph/graph-demo").then((m) => m.GraphDemo),
+    {
+      ssr: false,
+      loading: DemoSkeleton,
+    },
+  ),
+  "breast-cancer-classification": dynamic(
     () =>
       import("./classification/threshold-demo").then((m) => m.ThresholdDemo),
     { ssr: false, loading: DemoSkeleton },
   ),
-};
+  "parts-planner": dynamic(
+    () => import("./planning/parts-planner").then((m) => m.PartsPlanner),
+    { ssr: false, loading: DemoSkeleton },
+  ),
+  "scania-machine-learning": dynamic(
+    () => import("./lupi/lupi-diagram").then((m) => m.LupiDiagram),
+    { ssr: false, loading: DemoSkeleton },
+  ),
+} satisfies Record<ProjectSlug, ComponentType>;
 
 /** Loads a demonstration shortly before it scrolls into view. */
-export function LazyDemo({ name }: { name: keyof typeof DEMOS }) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [isNear, setIsNear] = useState(false);
-  const Demo = DEMOS[name];
-
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        setIsNear(true);
-        observer.disconnect();
-      },
-      { rootMargin: "800px" },
-    );
-    observer.observe(container);
-    return () => observer.disconnect();
-  }, []);
-
+export function LazyDemo({ slug }: { slug: ProjectSlug }) {
+  const Demo = DEMOS[slug];
   return (
-    <div ref={containerRef}>
-      <ErrorBoundary subject="demonstration">
-        {isNear ? <Demo /> : <DemoSkeleton />}
-      </ErrorBoundary>
-    </div>
+    <ErrorBoundary subject="demonstration">
+      <WhenNear distance={800} fallback={<DemoSkeleton />}>
+        <Demo />
+      </WhenNear>
+    </ErrorBoundary>
   );
 }

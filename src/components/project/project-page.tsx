@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { Maximize2 } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { buttonClass } from "@/components/ui/button";
 import {
+  describeKind,
   getNextProject,
   getProject,
   type ProjectSlug,
@@ -20,7 +22,7 @@ export function projectMetadata(slug: ProjectSlug): Metadata {
 
 interface ProjectPageProps {
   slug: ProjectSlug;
-  /** Label of the button that jumps to the interactive part. */
+  /** Label of the button that opens the demonstration on its own page. */
   demoLabel: string;
   children: ReactNode;
 }
@@ -32,7 +34,7 @@ export function ProjectPage({ slug, demoLabel, children }: ProjectPageProps) {
     { term: "Role", detail: project.role },
     { term: "Organisation", detail: project.organisation },
     { term: "Period", detail: project.period },
-    { term: "Type", detail: `${project.kind} project` },
+    { term: "Type", detail: describeKind(project) },
   ].filter(({ detail }) => detail !== null);
 
   return (
@@ -49,9 +51,12 @@ export function ProjectPage({ slug, demoLabel, children }: ProjectPageProps) {
         <p className="mt-6 max-w-[56ch] text-xl text-ink-soft">
           {project.summary}
         </p>
-        <a href="#demo" className={buttonClass("primary", "regular", "mt-8")}>
+        <Link
+          href={`/demo/${slug}`}
+          className={buttonClass("primary", "regular", "mt-8")}
+        >
           {demoLabel}
-        </a>
+        </Link>
         <dl className="mt-12 grid gap-x-8 gap-y-5 border-t border-line pt-6 sm:grid-cols-2 lg:grid-cols-4">
           {facts.map(({ term, detail }) => (
             <div key={term}>
@@ -105,24 +110,38 @@ export function Chapter({
 
 /** Full-width area for diagrams and demonstrations. */
 export function Showcase({
-  id,
+  demo,
   title,
   intro,
   children,
 }: {
-  id?: string;
+  /** Set this when the area holds the demonstration of a project. */
+  demo?: ProjectSlug;
   title: string;
   intro: string;
   children: ReactNode;
 }) {
   return (
     <section
-      id={id}
+      id={demo ? "demo" : undefined}
       className="showcase border-y border-line bg-raised py-14 md:py-20"
     >
       <div className="page-width">
-        <h2 className="text-3xl display md:text-4xl">{title}</h2>
-        <p className="mt-3 max-w-[66ch] text-lg text-ink-soft">{intro}</p>
+        <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
+          <div>
+            <h2 className="text-3xl display md:text-4xl">{title}</h2>
+            <p className="mt-3 max-w-[66ch] text-lg text-ink-soft">{intro}</p>
+          </div>
+          {demo ? (
+            <Link
+              href={`/demo/${demo}`}
+              className={buttonClass("secondary", "small")}
+            >
+              <Maximize2 size={15} aria-hidden />
+              Open full screen
+            </Link>
+          ) : null}
+        </div>
         <div className="mt-9">{children}</div>
       </div>
     </section>

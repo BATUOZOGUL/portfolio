@@ -30,11 +30,11 @@ export default function MobilityPage() {
       </Chapter>
 
       <Showcase
-        id="demo"
+        demo="mobility-data-analysis"
         title="From trips to a comparison"
         intro="A dashboard with 180 generated trips. Filter by vehicle or driving pattern and every figure follows."
       >
-        <LazyDemo name="mobility" />
+        <LazyDemo slug="mobility-data-analysis" />
       </Showcase>
 
       <Chapter title="Choices behind the numbers">

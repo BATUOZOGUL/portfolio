@@ -56,11 +56,11 @@ export default function BreastCancerPage() {
       </Chapter>
 
       <Showcase
-        id="demo"
+        demo="breast-cancer-classification"
         title="One model, many possible decisions"
         intro="A classifier returns a score. Someone has to decide from which score a case is flagged. Move the line and see who pays for it."
       >
-        <LazyDemo name="threshold" />
+        <LazyDemo slug="breast-cancer-classification" />
       </Showcase>
 
       <Chapter title="What the threshold teaches">

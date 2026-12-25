@@ -1,7 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, JetBrains_Mono } from "next/font/google";
-import { SiteFooter } from "@/components/layout/site-footer";
-import { SiteHeader } from "@/components/layout/site-header";
 import { themeScript } from "@/components/layout/theme";
 import { MotionProvider } from "@/components/motion-provider";
 import { profile, siteUrl } from "@/content/profile";
@@ -45,6 +43,8 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      // Next.js then jumps to the top of a new page instead of scrolling there.
+      data-scroll-behavior="smooth"
       className={`${archivo.variable} ${jetBrainsMono.variable}`}
       // The theme script may add data-theme before React starts.
       suppressHydrationWarning
@@ -59,13 +59,7 @@ export default function RootLayout({
         >
           Skip to content
         </a>
-        <SiteHeader />
-        <MotionProvider>
-          <main id="content" tabIndex={-1} className="outline-none">
-            {children}
-          </main>
-        </MotionProvider>
-        <SiteFooter />
+        <MotionProvider>{children}</MotionProvider>
       </body>
     </html>
   );

@@ -3,8 +3,9 @@ export interface Project {
   title: string;
   /** One sentence for lists and page descriptions. */
   summary: string;
-  kind: "Professional" | "Internship" | "Academic";
-  organisation: string;
+  kind: "Professional" | "Internship" | "Academic" | "Portfolio";
+  /** Null for work that was made for this portfolio. */
+  organisation: string | null;
   period: string | null;
   role: string | null;
   technologies: string[];
@@ -62,6 +63,23 @@ export const projects = [
     technologies: ["TypeScript", "PostgreSQL"],
   },
   {
+    slug: "parts-planner",
+    title: "Parts Demand Planner",
+    summary:
+      "Forecasts what a workshop will use, weighs the chance of running out and proposes what to order.",
+    kind: "Portfolio",
+    organisation: null,
+    period: "December 2026",
+    role: null,
+    technologies: [
+      "TypeScript",
+      "React",
+      "Demand forecasting",
+      "Monte Carlo simulation",
+      "Inventory planning",
+    ],
+  },
+  {
     slug: "scania-machine-learning",
     title: "Learning Using Privileged Information",
     summary:
@@ -113,6 +131,11 @@ export function getProject(slug: ProjectSlug): Project {
   const project = projects.find((candidate) => candidate.slug === slug);
   if (!project) throw new Error(`Unknown project: ${slug}`);
   return project;
+}
+
+/** For example "Academic project" or "Made for this portfolio". */
+export function describeKind({ kind }: Project): string {
+  return kind === "Portfolio" ? "Made for this portfolio" : `${kind} project`;
 }
 
 export function getNextProject(slug: ProjectSlug): Project {

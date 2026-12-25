@@ -60,11 +60,11 @@ export default function DocumentIntelligencePage() {
       </Chapter>
 
       <Showcase
-        id="demo"
+        demo="document-intelligence"
         title="Take the reviewer’s seat"
         intro="Choose one of six fictional documents, extract its data and decide what happens to it. Edit any value and the checks run again at once."
       >
-        <LazyDemo name="documents" />
+        <LazyDemo slug="document-intelligence" />
       </Showcase>
 
       <Chapter title="Engineering considerations">

@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { GRAPH_PRESETS } from "@/lib/graph/presets";
 import { solveWithDsatur } from "@/lib/graph/colouring";
-import { getProject, type ProjectSlug } from "@/content/projects";
+import { describeKind, getProject, type ProjectSlug } from "@/content/projects";
 import { createTrips } from "@/lib/mobility/trips";
 import { consumptionByPattern } from "@/lib/mobility/summary";
 import { createScoredCases } from "@/lib/classification/threshold";
@@ -171,7 +171,7 @@ function ProjectRow({
         </h3>
         <p className="mt-2 text-ink-soft">{project.summary}</p>
         <p className="mt-3 text-sm text-ink-soft">
-          {project.kind} project, {project.organisation}
+          {describeKind(project)}, {project.organisation}
         </p>
       </div>
       <div aria-hidden>{children}</div>

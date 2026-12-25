@@ -1,6 +1,6 @@
 # Batu Ozogul, portfolio
 
-Personal portfolio of a software developer and Data Science & AI graduate. The projects are shown as small working applications instead of screenshots: a miniature dealership ERP, a document review screen, a payment matching tool and several data science demonstrations.
+Personal portfolio of a software developer and Data Science & AI graduate. The projects are shown as small working applications instead of screenshots: a miniature dealership ERP, a document review screen, a payment matching tool, a parts planner and several data science demonstrations.
 
 Every demonstration runs in the browser with synthetic data. Nothing connects to a company system, and no AI model runs in the background.
 
@@ -14,6 +14,7 @@ Every demonstration runs in the browser with synthetic data. Nothing connects to
 | Dealership ERP                        | Sell a motorcycle and see the invoice, the stock record and the dashboard change together |
 | Document processing                   | Review six invoices with different problems, correct fields and approve or reject         |
 | Payment reconciliation                | Match ten bank lines, split a payment, undo a decision and read the audit log             |
+| Parts demand planner                  | Forecast the use of spare parts, choose how certain you want to be and approve the order  |
 | Learning Using Privileged Information | Compare standard learning with LUPI, during training and in use                           |
 | Mobility data                         | Filter synthetic trips and compare consumption                                            |
 | Graph colouring                       | Build a graph and step through colouring algorithms                                       |
@@ -22,6 +23,18 @@ Every demonstration runs in the browser with synthetic data. Nothing connects to
 | ERP                                                              | Document review                                                                     |
 | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | ![Dashboard of the miniature ERP](docs/screenshots/erp-demo.png) | ![Review of an invoice with an incorrect total](docs/screenshots/document-demo.png) |
+
+Every demonstration also opens full screen under `/demo/<project>`.
+
+![Parts planner with a simulated distribution, forecast methods and an order proposal](docs/screenshots/parts-planner.png)
+
+### The parts planner
+
+Made for this portfolio, to join business software with data science. All calculations run in the browser.
+
+- **Forecast:** a moving average, exponential smoothing, a seasonal model and Croston's method for rarely used parts. A test over the past year selects one, and each test forecast only sees earlier data.
+- **Order:** 2,000 simulated futures show how much stock reaches the wanted certainty until the next delivery.
+- **Replay:** the past year is repeated with the planner and with a fixed stock level. The demand is generated, so the result shows how the rules behave and proves no saving.
 
 ## Technology choices
 
@@ -87,17 +100,19 @@ Work on a branch and open a pull request. GitHub Actions runs `npm run check` fo
 npm test
 ```
 
-The logic tests cover the ERP commands, invoice validation, payment matching, the colouring algorithms and the data generators. The component tests go through each demonstration, for example by correcting a wrong invoice total and approving it. A content test checks that every project has a page, that skills point to existing projects and that the CV is present.
+The logic tests cover the ERP commands, invoice validation, payment matching, the colouring algorithms, the forecasts, the order planning and the data generators. The component tests go through each demonstration, for example by correcting a wrong invoice total and approving it. A content test checks that every project has a page, that skills point to existing projects and that the CV is present.
 
 Before release, all pages were also checked with axe in a real browser, on desktop and mobile, in both themes. It found no violations.
 
-Lighthouse, measured on a local production build in December 2026. A hosted site can score differently.
+Lighthouse, measured three times per page with mobile settings on a local production build in December 2026. The performance score moves with the load of the computer, so the table shows the range. A hosted site can score differently.
 
-| Page                   | Performance | Accessibility | Best practices | SEO |
-| ---------------------- | ----------- | ------------- | -------------- | --- |
-| Home, mobile           | 100         | 100           | 100            | 100 |
-| Dealership ERP, mobile | 100         | 100           | 100            | 100 |
-| Home, desktop          | 100         | 100           | 100            | 100 |
+| Page                       | Performance, mobile |
+| -------------------------- | ------------------- |
+| Home                       | 91 to 93            |
+| Dealership ERP             | 92 to 97            |
+| Parts planner, full screen | 83 to 86            |
+
+Accessibility, best practices and SEO scored 100 on these pages. On desktop settings the home page also reached 100 for performance. The full-screen planner is an application rather than a document: it appears after its code has loaded.
 
 ## Deployment
 

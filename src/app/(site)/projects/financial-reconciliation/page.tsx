@@ -38,11 +38,11 @@ export default function FinancialReconciliationPage() {
       </Chapter>
 
       <Showcase
-        id="demo"
+        demo="financial-reconciliation"
         title="Ten payments, ten different questions"
         intro="Each bank line shows a different situation. Accept or reject a suggestion, choose other documents, or split a payment by hand."
       >
-        <LazyDemo name="reconciliation" />
+        <LazyDemo slug="financial-reconciliation" />
       </Showcase>
 
       <Chapter title="How a suggestion is made">

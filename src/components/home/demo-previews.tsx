@@ -275,12 +275,20 @@ export function DemoPreviews() {
           <p className="text-sm text-ink-soft">
             Simulated, with fictional data
           </p>
-          <Link
-            href={`/projects/${active.slug}#demo`}
-            className={buttonClass("secondary", "small")}
-          >
-            {active.action}
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href={`/projects/${active.slug}`}
+              className={buttonClass("quiet", "small")}
+            >
+              How it works
+            </Link>
+            <Link
+              href={`/demo/${active.slug}`}
+              className={buttonClass("primary", "small")}
+            >
+              {active.action}
+            </Link>
+          </div>
         </div>
       </div>
     </div>

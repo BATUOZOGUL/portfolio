@@ -20,7 +20,7 @@ describe("content", () => {
 
   it("has a page for every project", () => {
     for (const { slug } of projects) {
-      expect(existsSync(`src/app/projects/${slug}/page.tsx`)).toBe(true);
+      expect(existsSync(`src/app/(site)/projects/${slug}/page.tsx`)).toBe(true);
     }
   });
 

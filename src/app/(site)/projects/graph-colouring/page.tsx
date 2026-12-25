@@ -26,11 +26,11 @@ export default function GraphColouringPage() {
       </Chapter>
 
       <Showcase
-        id="demo"
+        demo="graph-colouring"
         title="Try it by hand first"
         intro="Choose a colour and select nodes. Conflicts are shown at once. Then let the algorithm continue where you stopped."
       >
-        <LazyDemo name="graph" />
+        <LazyDemo slug="graph-colouring" />
       </Showcase>
 
       <Chapter title="Why it is hard">

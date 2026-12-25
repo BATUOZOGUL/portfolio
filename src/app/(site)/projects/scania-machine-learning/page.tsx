@@ -40,7 +40,7 @@ export default function LupiPage() {
       </Chapter>
 
       <Showcase
-        id="demo"
+        demo="scania-machine-learning"
         title="Training is not the same as use"
         intro="Switch between the two methods and the two phases, and watch which information reaches the model."
       >
