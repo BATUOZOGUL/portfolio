@@ -19,3 +19,31 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+
+  container:
+    runs-on: ubuntu-latest
+    env:
+      # Caddy signs certificates for localhost itself, hence --insecure below.
+      DOMAIN: localhost
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose up --detach --build --wait --wait-timeout 120
+      - name: Check the site through HTTPS
+        run: |
+          fetch() { curl --silent --show-error --fail --insecure "$@"; }
+          # Caddy needs a moment to make its certificate.
+          fetch https://localhost/ --retry 10 --retry-all-errors --output /dev/null
+          fetch https://localhost/ | grep --quiet "Batu Ozogul"
+          fetch https://localhost/demo/dealership-erp --output /dev/null
+          fetch https://localhost/opengraph-image --output /dev/null
+          fetch https://localhost/sitemap.xml | grep --quiet "https://localhost/projects"
+          fetch https://localhost/cv/batu-ozogul-cv.pdf | cmp - public/cv/batu-ozogul-cv.pdf
+          fetch --head https://localhost/ | grep --ignore-case --quiet "strict-transport-security"
+          script=$(fetch https://localhost/ | grep --only-matching --max-count 1 '/_next/static/[^"]*\.js' | head -1)
+          test -n "$script"
+          fetch "https://localhost$script" --output /dev/null
+          test "$(fetch --output /dev/null --write-out '%{redirect_url}' http://localhost/contact)" = "https://localhost/contact"
+          test "$(fetch --output /dev/null --write-out '%{redirect_url}' https://www.localhost/contact)" = "https://localhost/contact"
+          test "$(curl --silent --insecure --output /dev/null --write-out '%{http_code}' https://localhost/nope)" = "404"
+      - if: failure()
+        run: docker compose logs

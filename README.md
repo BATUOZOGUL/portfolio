@@ -107,23 +107,22 @@ Before release, all pages were also checked with axe in a real browser, on deskt
 
 Lighthouse, measured three times per page with mobile settings on a local production build in December 2026. The performance score moves with the load of the computer, so the table shows the range. A hosted site can score differently.
 
-| Page                       | Performance, mobile |
-| -------------------------- | ------------------- |
-| Home                       | 91 to 93            |
-| Dealership ERP             | 92 to 97            |
-| Parts planner, full screen | 83 to 86            |
+| Page                        | Performance, mobile |
+| --------------------------- | ------------------- |
+| Home                        | 91 to 93            |
+| Dealership ERP              | 92 to 97            |
+| Dealership ERP, full screen | 87 to 93            |
+| Parts planner, full screen  | 83 to 86            |
 
-Accessibility, best practices and SEO scored 100 on these pages. On desktop settings the home page also reached 100 for performance. The full-screen planner is an application rather than a document: it appears after its code has loaded.
+Accessibility, best practices and SEO scored 100 on these pages. On desktop settings the home page also reached 100 for performance. The full-screen demonstrations are applications rather than documents: they appear after their code has loaded.
 
 ## Deployment
 
-The site needs no database, no secrets and no paid service. On Vercel:
+The site needs no database and no secrets. It is prepared for a server of your own with Docker: `compose.yaml` starts the site behind Caddy, which arranges HTTPS. [docs/deployment.md](docs/deployment.md) describes every step.
 
-1. Import the GitHub repository. Vercel recognises Next.js, so the default settings are correct.
-2. Set `NEXT_PUBLIC_SITE_URL` to the final address, for example `https://example.com`. Without it, the Vercel production address is used.
-3. Deploy, then check `/sitemap.xml`, `/robots.txt` and the preview of a shared link.
+GitHub Actions builds the same containers for each pull request and checks the pages, the redirects and the CV through HTTPS.
 
-Any other host that supports Next.js works with `npm run build` and `npm start`.
+Any other host that supports Next.js works with `npm run build` and `npm start`. Set `NEXT_PUBLIC_SITE_URL` to the final address before the build, because it becomes part of the pages.
 
 ## Design decisions
 
