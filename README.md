@@ -110,10 +110,10 @@ Lighthouse, measured three times per page with mobile settings on a local produc
 
 | Page                        | Performance, mobile |
 | --------------------------- | ------------------- |
-| Home                        | 91 to 93            |
-| Dealership ERP              | 92 to 97            |
-| Dealership ERP, full screen | 87 to 93            |
-| Parts planner, full screen  | 83 to 86            |
+| Home                        | 100                 |
+| Dealership ERP              | 99 to 100           |
+| Dealership ERP, full screen | 90 to 92            |
+| Parts planner, full screen  | 92 to 94            |
 
 Accessibility, best practices and SEO scored 100 on these pages. On desktop settings the home page also reached 100 for performance. The full-screen demonstrations are applications rather than documents: they appear after their code has loaded.
 
