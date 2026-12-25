@@ -6,12 +6,14 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 export function WhenNear({
   distance,
   fallback,
+  className = "",
   children,
 }: {
   /** How far outside the screen loading starts, in pixels. */
   distance: number;
   /** Should be about as high as the content, so that the page does not jump. */
   fallback: ReactNode;
+  className?: string;
   children: ReactNode;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -33,7 +35,7 @@ export function WhenNear({
   }, [distance]);
 
   return (
-    <div ref={containerRef} className="min-w-0">
+    <div ref={containerRef} className={`min-w-0 ${className}`}>
       {isNear ? children : fallback}
     </div>
   );

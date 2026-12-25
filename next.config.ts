@@ -17,6 +17,8 @@ const securityHeaders = [
  */
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // The Docker image needs a self-contained server. `npm start` does not support it.
+  output: process.env.BUILD_STANDALONE ? "standalone" : undefined,
   turbopack: {
     rules: {
       "*.css": {
