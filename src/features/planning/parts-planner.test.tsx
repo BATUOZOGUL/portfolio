@@ -27,6 +27,19 @@ describe("parts planner", () => {
     expect(quantity()).toBeGreaterThan(certain);
   });
 
+  it("asks for an earlier delivery when an order would come too late", async () => {
+    const user = userEvent.setup();
+    render(<PartsPlanner />);
+    await user.click(screen.getByRole("button", { name: /^Battery/ }));
+    expect(
+      screen.getByText("An earlier delivery is needed."),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /^Oil filter/ }));
+    expect(
+      screen.queryByText("An earlier delivery is needed."),
+    ).not.toBeInTheDocument();
+  });
+
   it("lets a person change, approve and undo an order", async () => {
     const user = userEvent.setup();
     render(<PartsPlanner />);

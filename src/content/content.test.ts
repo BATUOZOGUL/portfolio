@@ -6,6 +6,7 @@ import {
   architectureNodes,
 } from "./architecture";
 import { entities, entityEdges } from "./database";
+import { LAB_RESULTS, LAB_SETUP } from "./lab";
 import { profile } from "./profile";
 import { projects } from "./projects";
 import { skillGroups } from "./skills";
@@ -26,6 +27,15 @@ describe("content", () => {
 
   it("ships the CV that the site links to", () => {
     expect(existsSync(`public${profile.cvPath}`)).toBe(true);
+  });
+
+  it("describes every measured accident and claims what was measured", () => {
+    for (const { accident, ledgerWrong } of LAB_RESULTS) {
+      expect(accident).toBeTruthy();
+      // The page says that the ledger never ended with wrong books.
+      expect(ledgerWrong).toBe(0);
+    }
+    expect(LAB_SETUP.rounds).toBe(640);
   });
 
   it.each([

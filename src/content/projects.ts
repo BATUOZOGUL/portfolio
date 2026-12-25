@@ -110,7 +110,8 @@ export const projects = [
     organisation: "Maastricht University",
     period: null,
     role: "Bachelor’s thesis",
-    technologies: ["Machine learning", "Python"],
+    technologies: ["Machine learning", "Python", "scikit-learn"],
+    repository: "https://github.com/BATUOZOGUL/privileged-information",
   },
   {
     slug: "mobility-data-analysis",

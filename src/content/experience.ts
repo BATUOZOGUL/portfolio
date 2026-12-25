@@ -20,11 +20,10 @@ export const roles: Role[] = [
     start: "2026-06",
     end: null,
     points: [
-      "Work directly with dealership employees and translate operational needs into software requirements.",
-      "Design interconnected ERP modules for inventory, accounting records and workshop spare parts.",
-      "Develop frontend and backend functionality.",
-      "Analyse inventory and service data.",
-      "Work with database and automation technologies.",
+      "Work directly with dealership staff to understand their day, find where time is lost and turn that into requirements.",
+      "Design the structure of an ERP system that connects motorcycle inventory, accounting records and workshop spare parts.",
+      "Build the user interfaces and backend features, and plan how the modules share data as the system grows.",
+      "Analyse stock and service data for operational tracking and reporting.",
     ],
   },
   {
@@ -36,10 +35,9 @@ export const roles: Role[] = [
     start: "2026-01",
     end: "2026-05",
     points: [
-      "Analysed driving data within the Low Carbon Mobility Management (LCMM) project, examining fuel consumption and CO₂ emissions.",
-      "Contributed to activities of 3DXverse, a digital-twin project co-funded by the EU.",
-      "Supported communication and dissemination through the ERTICO network.",
-      "Took part in project conferences in Portugal and Istanbul.",
+      "Analysed driving data for the Low Carbon Mobility Management (LCMM) project and examined fuel consumption and CO₂ emissions with reference to WLTP criteria.",
+      "Contributed to 3DXverse, a digital-twin project co-funded by the EU, and to its communication through the ERTICO network.",
+      "Joined project conferences in Portugal and Istanbul and helped to explain technical work to people without a technical background.",
     ],
   },
   {
@@ -51,8 +49,7 @@ export const roles: Role[] = [
     start: "2023-06",
     end: "2023-08",
     points: [
-      "Wrote C# code while contributing to the development of a chip scanner that identifies defective chips.",
-      "Gained exposure to software in industrial quality control.",
+      "Wrote C# code while contributing to a scanner that finds defective chips during quality control.",
     ],
   },
 ];

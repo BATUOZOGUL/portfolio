@@ -5,14 +5,14 @@ export interface ProfileLinks {
 
 export const profile = {
   name: "Batu Ozogul",
-  title: "Software Developer & Data Science Graduate",
+  title: "Software developer for ERP and applied data science",
   location: "The Netherlands",
   email: "batuozogul.um@gmail.com",
   cvPath: "/cv/batu-ozogul-cv.pdf",
   statement:
-    "I build software that connects data, people and everyday business operations.",
+    "I build software for the people who sell, service and account for motorcycles.",
   introduction:
-    "I am a Data Science and Artificial Intelligence graduate from Maastricht University, currently developing an integrated ERP system for a motorcycle dealership in the Netherlands.",
+    "At ARN Motors in the Netherlands I work with dealership staff to connect inventory, invoices and workshop records in one system. I studied Data Science and Artificial Intelligence at Maastricht University.",
   description:
     "Batu Ozogul is a software developer and Data Science & AI graduate in the Netherlands, building ERP software, document automation and data tools.",
   about: [

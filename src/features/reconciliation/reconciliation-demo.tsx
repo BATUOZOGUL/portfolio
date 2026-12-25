@@ -1,7 +1,7 @@
 "use client";
 
 import { RotateCcw } from "lucide-react";
-import { useReducer, useState } from "react";
+import { type ReactNode, useReducer, useState } from "react";
 import { SignalList } from "@/components/signal-list";
 import { Button } from "@/components/ui/button";
 import { DemoFrame } from "@/components/ui/demo-frame";
@@ -154,6 +154,15 @@ function SuggestionView({
   );
 }
 
+/** Says which fact is missing, instead of only that something is wrong. */
+function Resolution({ children }: { children: ReactNode }) {
+  return (
+    <span className="mt-1 block text-sm text-ink-soft">
+      What would resolve this: {children}.
+    </span>
+  );
+}
+
 export function ReconciliationDemo() {
   const [state, dispatch] = useReducer(
     ledgerReducer,
@@ -301,18 +310,37 @@ export function ReconciliationDemo() {
                     An identical payment was booked on{" "}
                     {formatDate(duplicate.bookedOn)}. Check whether the customer
                     paid twice before you match this one.
+                    <Resolution>
+                      a look at the bank statement or a call to the customer
+                    </Resolution>
                   </p>
                 ) : null}
                 {isAmbiguous(suggestions) ? (
                   <p className="border-l-2 border-warn pl-4">
                     These documents fit equally well. The software does not
                     choose, because either choice would be a guess.
+                    <Resolution>
+                      an invoice number, or the name on the bank account
+                    </Resolution>
+                  </p>
+                ) : null}
+                {suggestions[0]?.kind === "mismatch" ? (
+                  <p className="border-l-2 border-warn pl-4">
+                    The document is named, but the amount is different.
+                    <Resolution>
+                      a check for swapped digits, or a note from the other
+                      company
+                    </Resolution>
                   </p>
                 ) : null}
                 {suggestions.length === 0 ? (
                   <p className="text-ink-soft">
-                    No open document explains this payment. Assign it by hand,
-                    or set it aside with a reason.
+                    No open document explains this payment. The search covers
+                    single documents and up to three of the same company. Assign
+                    it by hand, or set it aside with a reason.
+                    <Resolution>
+                      the missing invoice, or a rule for costs without one
+                    </Resolution>
                   </p>
                 ) : null}
                 {suggestions.slice(0, 3).map((suggestion) => (

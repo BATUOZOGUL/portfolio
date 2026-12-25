@@ -10,15 +10,15 @@ Every demonstration runs in the browser with synthetic data. Nothing connects to
 
 | Page                                  | What you can try                                                                            |
 | ------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Home                                  | Follow one invoice through six steps, or send one with a wrong total and correct it         |
-| Dealership ERP                        | Sell a motorcycle and see the invoice, the stock record and the dashboard change together   |
+| Home                                  | Correct an invoice with a wrong total and follow it through six steps                       |
+| Dealership ERP                        | Follow a guided sale or parts shortage and see what one action changes in every module      |
 | Document processing                   | Review six invoices with different problems, correct fields and approve or reject           |
 | Payment reconciliation                | Match ten bank lines, split a payment, undo a decision and read the audit log               |
 | Payout ledger                         | Let two people use one payment at the same time, step by step, and stop the program halfway |
-| Parts demand planner                  | Forecast the use of spare parts, choose how certain you want to be and approve the order    |
+| Parts demand planner                  | Forecast the use of spare parts and see in which week the shelf may be empty                |
 | Learning Using Privileged Information | Compare standard learning with LUPI, during training and in use                             |
 | Mobility data                         | Filter synthetic trips and compare consumption                                              |
-| Graph colouring                       | Build a graph and step through colouring algorithms                                         |
+| Graph colouring                       | Colour a graph by hand and compare a simple algorithm with DSATUR                           |
 | Breast cancer detection               | Move a decision threshold and watch the two kinds of error trade places                     |
 
 | ERP                                                              | Document review                                                                     |
@@ -27,14 +27,15 @@ Every demonstration runs in the browser with synthetic data. Nothing connects to
 
 Every demonstration also opens full screen under `/demo/<project>`.
 
-![Parts planner with a simulated distribution, forecast methods and an order proposal](docs/screenshots/parts-planner.png)
+![Parts planner with the chance of a shortage per week, forecast methods and an order proposal](docs/screenshots/parts-planner.png)
 
 ### The parts planner
 
 Made for this portfolio, to join business software with data science. All calculations run in the browser.
 
 - **Forecast:** a moving average, exponential smoothing, a seasonal model and Croston's method for rarely used parts. A test over the past year selects one, and each test forecast only sees earlier data.
-- **Order:** 2,000 simulated futures show how much stock reaches the wanted certainty until the next delivery.
+- **Order:** 2,000 simulated futures follow the shelf week by week. The suggestion is the smallest number of packs that reaches the wanted certainty from its arrival until the next delivery.
+- **Too late:** when a part may run out before an order can arrive, the planner says so and names the week. A larger order would not help.
 - **Replay:** the past year is repeated with the planner and with a fixed stock level. The demand is generated, so the result shows how the rules behave and proves no saving.
 
 ## Technology choices

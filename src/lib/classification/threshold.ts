@@ -26,6 +26,18 @@ export interface ConfusionMatrix {
   trueNegatives: number;
 }
 
+export type Outcome = keyof ConfusionMatrix;
+
+/** A score equal to the threshold counts as flagged. */
+export function outcomeOf(
+  { isPositive, score }: ScoredCase,
+  threshold: number,
+): Outcome {
+  const isFlagged = score >= threshold;
+  if (isPositive) return isFlagged ? "truePositives" : "falseNegatives";
+  return isFlagged ? "falsePositives" : "trueNegatives";
+}
+
 export function classify(
   cases: readonly ScoredCase[],
   threshold: number,
@@ -36,20 +48,17 @@ export function classify(
     falsePositives: 0,
     trueNegatives: 0,
   };
-  for (const { isPositive, score } of cases) {
-    const isFlagged = score >= threshold;
-    if (isPositive && isFlagged) matrix.truePositives += 1;
-    else if (isPositive) matrix.falseNegatives += 1;
-    else if (isFlagged) matrix.falsePositives += 1;
-    else matrix.trueNegatives += 1;
-  }
+  for (const scored of cases) matrix[outcomeOf(scored, threshold)] += 1;
   return matrix;
 }
 
-export function sensitivityOf(matrix: ConfusionMatrix): number {
-  return matrix.truePositives / (matrix.truePositives + matrix.falseNegatives);
+/** Null when there is nobody to find, because 0 of 0 is not a percentage. */
+export function sensitivityOf(matrix: ConfusionMatrix): number | null {
+  const total = matrix.truePositives + matrix.falseNegatives;
+  return total === 0 ? null : matrix.truePositives / total;
 }
 
-export function specificityOf(matrix: ConfusionMatrix): number {
-  return matrix.trueNegatives / (matrix.trueNegatives + matrix.falsePositives);
+export function specificityOf(matrix: ConfusionMatrix): number | null {
+  const total = matrix.trueNegatives + matrix.falsePositives;
+  return total === 0 ? null : matrix.trueNegatives / total;
 }

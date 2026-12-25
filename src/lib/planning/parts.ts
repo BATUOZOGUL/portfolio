@@ -7,6 +7,12 @@ import { demandDistribution, sampleDemand } from "./sampling";
 export const WEEKS_PER_YEAR = 52;
 const HISTORY_WEEKS = 3 * WEEKS_PER_YEAR;
 
+/** Pieces on their way. They arrive at the start of a week, 0 is this week. */
+export interface Delivery {
+  quantity: number;
+  week: number;
+}
+
 export interface PlannedPart {
   id: string;
   name: string;
@@ -15,7 +21,7 @@ export interface PlannedPart {
   leadTimeWeeks: number;
   packSize: number;
   stock: number;
-  onOrder: number;
+  incoming: Delivery[];
   /** Pieces used per week, oldest first. The last entry is last week. */
   demand: number[];
 }
@@ -43,7 +49,7 @@ const PART_SEEDS: PartSeed[] = [
     leadTimeWeeks: 1,
     packSize: 10,
     stock: 11,
-    onOrder: 0,
+    incoming: [],
     shape: { weeklyMean: 7, swing: 0.35, peakWeek: 14 },
   },
   {
@@ -53,8 +59,8 @@ const PART_SEEDS: PartSeed[] = [
     unitCost: 9_450,
     leadTimeWeeks: 2,
     packSize: 2,
-    stock: 6,
-    onOrder: 0,
+    stock: 9,
+    incoming: [],
     shape: { weeklyMean: 3, swing: 0.8, peakWeek: 15 },
   },
   {
@@ -65,7 +71,7 @@ const PART_SEEDS: PartSeed[] = [
     leadTimeWeeks: 2,
     packSize: 4,
     stock: 19,
-    onOrder: 8,
+    incoming: [{ quantity: 8, week: 1 }],
     shape: { weeklyMean: 4 },
   },
   {
@@ -76,7 +82,7 @@ const PART_SEEDS: PartSeed[] = [
     leadTimeWeeks: 3,
     packSize: 1,
     stock: 5,
-    onOrder: 2,
+    incoming: [{ quantity: 2, week: 1 }],
     shape: { weeklyMean: 2.2, swing: 0.75, peakWeek: 4 },
   },
   {
@@ -87,7 +93,7 @@ const PART_SEEDS: PartSeed[] = [
     leadTimeWeeks: 3,
     packSize: 1,
     stock: 4,
-    onOrder: 0,
+    incoming: [],
     shape: { weeklyMean: 1.1, growth: 0.45 },
   },
   {
@@ -97,8 +103,8 @@ const PART_SEEDS: PartSeed[] = [
     unitCost: 13_400,
     leadTimeWeeks: 4,
     packSize: 1,
-    stock: 2,
-    onOrder: 0,
+    stock: 3,
+    incoming: [],
     shape: { weeklyMean: 1.5, chanceOfUse: 0.14 },
   },
   {
@@ -109,7 +115,7 @@ const PART_SEEDS: PartSeed[] = [
     leadTimeWeeks: 1,
     packSize: 12,
     stock: 38,
-    onOrder: 0,
+    incoming: [],
     shape: { weeklyMean: 9, swing: 0.25, peakWeek: 13 },
   },
   {
@@ -119,8 +125,8 @@ const PART_SEEDS: PartSeed[] = [
     unitCost: 3_150,
     leadTimeWeeks: 2,
     packSize: 2,
-    stock: 3,
-    onOrder: 0,
+    stock: 6,
+    incoming: [],
     shape: { weeklyMean: 2, chanceOfUse: 0.3 },
   },
 ];

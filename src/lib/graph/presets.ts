@@ -36,6 +36,14 @@ const wheelEdges: Edge[] = Array.from(
   [`A${index + 1}`, "H"],
 ]);
 
+/** Two rows of three. A node is joined to the two that are not opposite. */
+const pairNumbers = [1, 2, 3];
+const pairEdges: Edge[] = pairNumbers.flatMap((from) =>
+  pairNumbers
+    .filter((to) => to !== from)
+    .map((to): Edge => [`A${from}`, `B${to}`]),
+);
+
 export const GRAPH_PRESETS: readonly GraphPreset[] = [
   {
     id: "timetable",
@@ -88,6 +96,20 @@ export const GRAPH_PRESETS: readonly GraphPreset[] = [
     graph: {
       nodes: [...ring(5, 140, "A"), { id: "H", x: 200, y: 180 }],
       edges: wheelEdges,
+    },
+  },
+  {
+    id: "order",
+    name: "Bad order",
+    description:
+      "Two colours are enough: one for the upper row and one for the lower. An algorithm that takes A1, B1, A2, B2, A3, B3 in that order needs three.",
+    graph: {
+      // The list order is the order in which the simple algorithm works.
+      nodes: pairNumbers.flatMap((number) => [
+        { id: `A${number}`, x: 120 * number - 40, y: 100 },
+        { id: `B${number}`, x: 120 * number - 40, y: 270 },
+      ]),
+      edges: pairEdges,
     },
   },
 ];

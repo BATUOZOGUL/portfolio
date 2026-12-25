@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { ContactDetails } from "@/components/contact-details";
-import { ArchitectureExplorer } from "@/components/diagrams/architecture-explorer";
 import { DemoPreviews } from "@/components/home/demo-previews";
 import { EventRipple } from "@/components/home/event-ripple";
 import { ExperienceTimeline } from "@/components/home/experience-timeline";
@@ -36,29 +35,6 @@ export default function HomePage() {
     <>
       <JsonLd data={personData} />
       <Hero />
-
-      <section
-        id="about"
-        aria-labelledby="about-title"
-        className="border-y border-line bg-raised"
-      >
-        <div className="page-width grid gap-x-16 gap-y-8 py-16 md:py-20 lg:grid-cols-[4fr_7fr]">
-          <h2
-            id="about-title"
-            className="text-[2rem] display md:text-[2.75rem]"
-          >
-            About me
-          </h2>
-          <div className="max-w-[64ch]">
-            <p className="text-xl leading-relaxed">{lead}</p>
-            {paragraphs.map((paragraph) => (
-              <p key={paragraph} className="mt-5 text-lg text-ink-soft">
-                {paragraph}
-              </p>
-            ))}
-          </div>
-        </div>
-      </section>
 
       <Section
         id="work"
@@ -104,14 +80,6 @@ export default function HomePage() {
       </Section>
 
       <Section
-        id="architecture"
-        title="How the pieces fit together"
-        intro="A conceptual view of a business system of this kind. Select a component to see what it is responsible for. It does not document the production setup at ARN Motors."
-      >
-        <ArchitectureExplorer />
-      </Section>
-
-      <Section
         id="ledger"
         title="What if it goes wrong?"
         intro="Payout Ledger matches payments to invoices. I caused four accidents on purpose, in the usual kind of program and in this one, and counted how often the books were wrong."
@@ -130,6 +98,29 @@ export default function HomePage() {
           <SelectedProjects />
         </div>
       </Section>
+
+      <section
+        id="about"
+        aria-labelledby="about-title"
+        className="border-t border-line"
+      >
+        <div className="page-width grid gap-x-16 gap-y-8 py-16 md:py-20 lg:grid-cols-[4fr_7fr]">
+          <h2
+            id="about-title"
+            className="text-[2rem] display md:text-[2.75rem]"
+          >
+            About me
+          </h2>
+          <div className="max-w-[64ch]">
+            <p className="text-xl leading-relaxed">{lead}</p>
+            {paragraphs.map((paragraph) => (
+              <p key={paragraph} className="mt-5 text-lg text-ink-soft">
+                {paragraph}
+              </p>
+            ))}
+          </div>
+        </div>
+      </section>
 
       <Section
         id="experience"

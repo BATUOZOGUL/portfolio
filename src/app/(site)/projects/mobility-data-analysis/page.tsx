@@ -42,7 +42,7 @@ export default function MobilityPage() {
           points={[
             {
               title: "Averages are weighted by distance",
-              text: "Total fuel divided by total distance. Averaging the value of each trip would give a two-kilometre errand the same weight as a motorway journey.",
+              text: "Total fuel divided by total distance. Take 2 km in town at 10 litres per 100 km and 98 km on the motorway at 5. The average of the two trips is 7.5, but the car really used 5.1.",
             },
             {
               title: "The reference changes with the filter",

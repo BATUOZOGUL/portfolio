@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DEMO_TODAY, isIsoDate } from "@/lib/dates";
 import { type ErpCommand, runCommand } from "./commands";
 import { createErpState } from "./data";
+import { describeSale } from "./effects";
 import {
   countByStatus,
   inventoryBreakdown,
@@ -155,6 +156,34 @@ describe("runCommand", () => {
       total: availableVehicle.price,
     });
     expect(state.invoices[0].vehicleId).not.toBe(availableVehicle.id);
+  });
+
+  it("sells a motorcycle once and leaves the new invoice unpaid", () => {
+    const sale: ErpCommand = {
+      type: "update-vehicle",
+      vehicleId: availableVehicle.id,
+      changes: { ...editsOf(availableVehicle), status: "sold" },
+    };
+    const next = run(state, sale);
+    expect(invoiceStatus(next, next.invoices[0])).toBe("open");
+    // A refusal carries no new state, so there cannot be a second invoice.
+    const again = runCommand(next, sale);
+    expect(again.ok).toBe(false);
+    expect(again).not.toHaveProperty("state");
+  });
+
+  it("describes what a sale changed", () => {
+    const next = run(state, {
+      type: "update-vehicle",
+      vehicleId: availableVehicle.id,
+      changes: { ...editsOf(availableVehicle), status: "sold" },
+    });
+    const effects = describeSale(state, next, availableVehicle.id);
+    expect(effects.slice(0, 2)).toEqual([
+      { label: "Motorcycle", before: "available", after: "sold" },
+      { label: "Sales invoice", before: "none", after: "INV-3001, open" },
+    ]);
+    expect(Number(effects[2].after)).toBe(Number(effects[2].before) + 1);
   });
 
   it("refuses to change a sold motorcycle or roll back mileage", () => {

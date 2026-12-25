@@ -236,9 +236,10 @@ function DataRows({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
  * functions that the document demonstration uses.
  */
 export function RecordTrace() {
-  const [variant, setVariant] = useState<Variant>("clean");
+  const [variant, setVariant] = useState<Variant>("faulty");
   const [isCorrected, setIsCorrected] = useState(false);
-  const [stage, setStage] = useState(0);
+  // The panel opens at the moment that needs a person.
+  const [stage, setStage] = useState(VALIDATION_STAGE);
   const [isPlaying, setIsPlaying] = useState(true);
   const containerRef = useRef<HTMLDivElement>(null);
   const isInView = useInView(containerRef, { amount: 0.4 });
@@ -285,8 +286,8 @@ export function RecordTrace() {
           value={variant}
           onChange={restart}
           options={[
-            { value: "clean", label: "Correct invoice" },
             { value: "faulty", label: "Wrong total" },
+            { value: "clean", label: "Correct invoice" },
           ]}
         />
         {isFinished || prefersReducedMotion ? (
