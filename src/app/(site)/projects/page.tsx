@@ -15,7 +15,7 @@ export default function ProjectsPage() {
     <div className="page-width py-14 md:py-20">
       <h1 className="text-4xl display md:text-6xl">Projects</h1>
       <p className="mt-5 max-w-[58ch] text-xl text-ink-soft">
-        Eight projects from work, an internship, university and this portfolio.
+        Nine projects from work, an internship, university and this portfolio.
         Open a demo to use it, or select a project to read how it works.
       </p>
       <ul className="mt-12 border-b border-line">

@@ -9,6 +9,8 @@ export interface Project {
   period: string | null;
   role: string | null;
   technologies: string[];
+  /** Public source code. */
+  repository?: string;
 }
 
 /** Order of the "next project" links at the bottom of each project page. */
@@ -61,6 +63,26 @@ export const projects = [
     period: null,
     role: "ERP Developer",
     technologies: ["TypeScript", "PostgreSQL"],
+  },
+  {
+    slug: "payout-ledger",
+    title: "Payout Ledger",
+    summary:
+      "Matches bank and card payments to invoices, and keeps the books right when requests repeat, collide or stop halfway.",
+    kind: "Portfolio",
+    organisation: null,
+    period: "December 2026",
+    role: null,
+    technologies: [
+      "Python",
+      "PostgreSQL",
+      "FastAPI",
+      "React",
+      "TypeScript",
+      "Double-entry bookkeeping",
+      "Property-based testing",
+    ],
+    repository: "https://github.com/BATUOZOGUL/payout-ledger",
   },
   {
     slug: "parts-planner",
