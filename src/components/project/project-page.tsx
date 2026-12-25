@@ -51,12 +51,16 @@ export function ProjectPage({ slug, demoLabel, children }: ProjectPageProps) {
         <p className="mt-6 max-w-[56ch] text-xl text-ink-soft">
           {project.summary}
         </p>
-        <Link
-          href={`/demo/${slug}`}
-          className={buttonClass("primary", "regular", "mt-8")}
-        >
-          {demoLabel}
-        </Link>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Link href={`/demo/${slug}`} className={buttonClass()}>
+            {demoLabel}
+          </Link>
+          {project.repository ? (
+            <a href={project.repository} className={buttonClass("secondary")}>
+              Code on GitHub
+            </a>
+          ) : null}
+        </div>
         <dl className="mt-12 grid gap-x-8 gap-y-5 border-t border-line pt-6 sm:grid-cols-2 lg:grid-cols-4">
           {facts.map(({ term, detail }) => (
             <div key={term}>
