@@ -8,17 +8,18 @@ Every demonstration runs in the browser with synthetic data. Nothing connects to
 
 ## What is inside
 
-| Page                                  | What you can try                                                                          |
-| ------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Home                                  | Follow one invoice through six steps, or send one with a wrong total and correct it       |
-| Dealership ERP                        | Sell a motorcycle and see the invoice, the stock record and the dashboard change together |
-| Document processing                   | Review six invoices with different problems, correct fields and approve or reject         |
-| Payment reconciliation                | Match ten bank lines, split a payment, undo a decision and read the audit log             |
-| Parts demand planner                  | Forecast the use of spare parts, choose how certain you want to be and approve the order  |
-| Learning Using Privileged Information | Compare standard learning with LUPI, during training and in use                           |
-| Mobility data                         | Filter synthetic trips and compare consumption                                            |
-| Graph colouring                       | Build a graph and step through colouring algorithms                                       |
-| Breast cancer detection               | Move a decision threshold and watch the two kinds of error trade places                   |
+| Page                                  | What you can try                                                                            |
+| ------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Home                                  | Follow one invoice through six steps, or send one with a wrong total and correct it         |
+| Dealership ERP                        | Sell a motorcycle and see the invoice, the stock record and the dashboard change together   |
+| Document processing                   | Review six invoices with different problems, correct fields and approve or reject           |
+| Payment reconciliation                | Match ten bank lines, split a payment, undo a decision and read the audit log               |
+| Payout ledger                         | Let two people use one payment at the same time, step by step, and stop the program halfway |
+| Parts demand planner                  | Forecast the use of spare parts, choose how certain you want to be and approve the order    |
+| Learning Using Privileged Information | Compare standard learning with LUPI, during training and in use                             |
+| Mobility data                         | Filter synthetic trips and compare consumption                                              |
+| Graph colouring                       | Build a graph and step through colouring algorithms                                         |
+| Breast cancer detection               | Move a decision threshold and watch the two kinds of error trade places                     |
 
 | ERP                                                              | Document review                                                                     |
 | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------- |

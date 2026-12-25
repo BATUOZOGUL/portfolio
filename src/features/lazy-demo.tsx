@@ -58,6 +58,10 @@ const DEMOS = {
       import("./classification/threshold-demo").then((m) => m.ThresholdDemo),
     { ssr: false, loading: DemoSkeleton },
   ),
+  "payout-ledger": dynamic(
+    () => import("./collision/collision-demo").then((m) => m.CollisionDemo),
+    { ssr: false, loading: DemoSkeleton },
+  ),
   "parts-planner": dynamic(
     () => import("./planning/parts-planner").then((m) => m.PartsPlanner),
     { ssr: false, loading: DemoSkeleton },

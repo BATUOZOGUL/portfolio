@@ -5,6 +5,7 @@ import { DemoPreviews } from "@/components/home/demo-previews";
 import { EventRipple } from "@/components/home/event-ripple";
 import { ExperienceTimeline } from "@/components/home/experience-timeline";
 import { Hero } from "@/components/home/hero";
+import { LedgerFeature } from "@/components/home/ledger-feature";
 import { PlannerFeature } from "@/components/home/planner-feature";
 import { SelectedProjects } from "@/components/home/selected-projects";
 import { SkillsTable } from "@/components/home/skills-table";
@@ -108,6 +109,15 @@ export default function HomePage() {
         intro="A conceptual view of a business system of this kind. Select a component to see what it is responsible for. It does not document the production setup at ARN Motors."
       >
         <ArchitectureExplorer />
+      </Section>
+
+      <Section
+        id="ledger"
+        title="What if it goes wrong?"
+        intro="Payout Ledger matches payments to invoices. I caused four accidents on purpose, in the usual kind of program and in this one, and counted how often the books were wrong."
+        className="border-t border-line bg-raised"
+      >
+        <LedgerFeature />
       </Section>
 
       <Section
