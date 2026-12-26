@@ -8,14 +8,18 @@ import {
   FORECAST_METHODS,
 } from "./forecast";
 import {
-  chanceOfEnough,
+  arrivalsPerWeek,
+  assessOrder,
   coverWeeks,
+  findEarlyShortage,
   forecastPart,
+  neededDelivery,
   planOrder,
   type PlanSettings,
   quantile,
+  shortagesPerWeek,
 } from "./order";
-import { createPlannedParts, weekStart } from "./parts";
+import { createPlannedParts, type PlannedPart, weekStart } from "./parts";
 import { replayYear, runPolicy } from "./replay";
 import { demandDistribution, sampleDemand } from "./sampling";
 
@@ -130,30 +134,84 @@ describe("ordering", () => {
         bestResult(compareMethods(part.demand)),
       );
       const plan = planOrder(part, prediction, SETTINGS);
+      const enoughWith = (quantity: number) =>
+        assessOrder(part, prediction.futures, plan, SETTINGS, quantity)
+          .enoughAfter;
       expect(plan.quantity % part.packSize).toBe(0);
-      expect(
-        chanceOfEnough(plan.totals, plan.available + plan.quantity),
-      ).toBeGreaterThanOrEqual(SETTINGS.serviceLevel);
+      expect(enoughWith(plan.quantity)).toBeGreaterThanOrEqual(
+        SETTINGS.serviceLevel,
+      );
+      // One pack less would not be enough.
       if (plan.quantity > 0) {
-        expect(plan.available + plan.quantity - part.packSize).toBeLessThan(
-          plan.target,
+        expect(enoughWith(plan.quantity - part.packSize)).toBeLessThan(
+          SETTINGS.serviceLevel,
         );
       }
     }
   });
 
-  it("never lowers the target for more certainty or later deliveries", () => {
+  it("never lowers the need for more certainty or later deliveries", () => {
     const part = findPart("front-tyre");
     const prediction = forecastPart(
       part,
       bestResult(compareMethods(part.demand)),
     );
-    const target = (change: Partial<PlanSettings>) =>
-      planOrder(part, prediction, { ...SETTINGS, ...change }).target;
-    expect(target({ serviceLevel: 0.99 })).toBeGreaterThan(
-      target({ serviceLevel: 0.8 }),
+    const needed = (change: Partial<PlanSettings>) =>
+      planOrder(part, prediction, { ...SETTINGS, ...change }).needed;
+    expect(needed({ serviceLevel: 0.99 })).toBeGreaterThan(
+      needed({ serviceLevel: 0.8 }),
     );
-    expect(target({ delayWeeks: 3 })).toBeGreaterThan(target({}));
+    expect(needed({ delayWeeks: 3 })).toBeGreaterThanOrEqual(needed({}));
+  });
+});
+
+describe("the moment of a delivery", () => {
+  // 25 pieces for 21 needed looks like plenty, but 20 of them come too late.
+  const part: PlannedPart = {
+    ...findPart("brake-pads"),
+    stock: 5,
+    incoming: [{ quantity: 20, week: 2 }],
+    leadTimeWeeks: 2,
+    packSize: 1,
+  };
+  const futures = [new Array<number>(12).fill(7)];
+  const settings = { ...SETTINGS, orderEveryWeeks: 1 };
+  const plan = planOrder(part, { expected: futures[0], futures }, settings);
+
+  it("sees a shortage that the total hides", () => {
+    const arrivals = arrivalsPerWeek(part.incoming, 0, 3);
+    expect(shortagesPerWeek(futures[0], part.stock, arrivals)).toEqual([
+      2, 7, 0,
+    ]);
+  });
+
+  it("does not claim that an order today solves this week", () => {
+    expect(plan).toMatchObject({ weeks: 3, arrivalWeek: 2, quantity: 0 });
+    const outlook = assessOrder(part, futures, plan, settings, 100);
+    expect(outlook.risks).toEqual([1, 1, 0]);
+    expect(outlook.enoughAfter).toBe(1);
+    expect(outlook.averageShort).toBe(9);
+    expect(findEarlyShortage(part, futures, plan, settings)).toEqual({
+      chance: 1,
+      week: 0,
+    });
+  });
+
+  it("moves every delivery when suppliers are late, and counts it once", () => {
+    expect(arrivalsPerWeek(part.incoming, 1, 5)).toEqual([0, 0, 0, 20, 0]);
+    expect(arrivalsPerWeek(part.incoming, 3, 5)).toEqual([0, 0, 0, 0, 0]);
+  });
+
+  it("asks for the pieces missing from the arrival on", () => {
+    // Nothing is left when the order arrives. Week 2 and 3 need 14 pieces.
+    expect(neededDelivery([7, 7, 7, 7], 5, [0, 0, 0, 0], 2)).toBe(14);
+    // The 20 pieces of week 3 cannot help in week 2.
+    expect(neededDelivery([7, 7, 7, 7], 5, [0, 0, 0, 20], 2)).toBe(7);
+  });
+
+  it("finds no early shortage when the shelf is full enough", () => {
+    const full = { ...part, stock: 14 };
+    expect(findEarlyShortage(full, futures, plan, settings)).toBeNull();
   });
 });
 
@@ -165,7 +223,8 @@ describe("replay", () => {
       orderEveryWeeks: 1,
       packSize: 1,
       startStock: 5,
-      targetAt: () => 5,
+      orderAt: ({ stock, incoming }) =>
+        5 - stock - sum(incoming.map(({ quantity }) => quantity)),
     });
     // Two pieces are short in week 1, and two again after 3 arrive in week 2.
     expect(result.stock).toEqual([2, 0, 0, 2]);

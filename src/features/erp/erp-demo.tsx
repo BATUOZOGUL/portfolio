@@ -13,6 +13,7 @@ import { Tabs } from "@/components/ui/tabs";
 import { partsBelowMinimum, unmatchedLines } from "@/lib/erp/selectors";
 import { Dashboard } from "./dashboard";
 import { Finance } from "./finance";
+import { type Guide, GuideBar } from "./guide";
 import { Inventory } from "./inventory";
 import { type Erp, useErp } from "./use-erp";
 import { Workshop } from "./workshop";
@@ -68,13 +69,38 @@ function StatusBar({ erp }: { erp: Erp }) {
 export function ErpDemo() {
   const erp = useErp();
   const [view, setView] = useState<View>("dashboard");
+  const [guide, setGuide] = useState<Guide | null>(null);
+  const [vehicleId, setVehicleId] = useState<string | null>(null);
+  const [invoiceId, setInvoiceId] = useState<string | null>(null);
   // Changing the key on reset clears the filters and forms inside each view.
   const [session, setSession] = useState(0);
 
+  function open(next: View) {
+    setView(next);
+    setVehicleId(null);
+    setInvoiceId(null);
+  }
+
   function reset() {
     erp.reset();
-    setView("dashboard");
+    open("dashboard");
+    setGuide(null);
     setSession(session + 1);
+  }
+
+  function startGuide(next: Guide | null) {
+    setGuide(next);
+    if (next?.id === "sale") {
+      open("inventory");
+      setVehicleId(next.vehicleId);
+    } else if (next) {
+      open("workshop");
+    }
+  }
+
+  function openInvoice(id: string) {
+    open("finance");
+    setInvoiceId(id);
   }
 
   return (
@@ -87,10 +113,16 @@ export function ErpDemo() {
         </Button>
       }
     >
+      <GuideBar
+        guide={guide}
+        state={erp.state}
+        onStart={startGuide}
+        onClose={() => setGuide(null)}
+      />
       <Tabs<View>
         label="ERP modules"
         active={view}
-        onChange={setView}
+        onChange={open}
         tabs={[
           { id: "dashboard", label: "Dashboard" },
           { id: "inventory", label: "Inventory" },
@@ -108,10 +140,24 @@ export function ErpDemo() {
       >
         <div key={session} className="min-h-[34rem]">
           {view === "dashboard" ? (
-            <Dashboard state={erp.state} onOpen={setView} />
+            <Dashboard state={erp.state} onOpen={open} />
           ) : null}
-          {view === "inventory" ? <Inventory erp={erp} /> : null}
-          {view === "finance" ? <Finance erp={erp} /> : null}
+          {view === "inventory" ? (
+            <Inventory
+              erp={erp}
+              hint={
+                guide?.id === "sale"
+                  ? "Set the status to Sold and save. Then see what else changed."
+                  : null
+              }
+              openVehicleId={vehicleId}
+              onOpenVehicle={setVehicleId}
+              onOpenInvoice={openInvoice}
+            />
+          ) : null}
+          {view === "finance" ? (
+            <Finance erp={erp} highlightedId={invoiceId} />
+          ) : null}
           {view === "workshop" ? <Workshop erp={erp} /> : null}
         </div>
       </Tabs>

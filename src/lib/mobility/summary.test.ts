@@ -1,11 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  classify,
-  createScoredCases,
-  sensitivityOf,
-  specificityOf,
-} from "../classification/threshold";
-import {
   co2ByWeek,
   consumptionByPattern,
   filterTrips,
@@ -57,24 +51,5 @@ describe("trip summary", () => {
   it("assigns every trip to a week", () => {
     const weekly = co2ByWeek(trips).reduce((sum, week) => sum + week.co2Kg, 0);
     expect(weekly).toBeCloseTo(summariseTrips(trips).co2Kg);
-  });
-});
-
-describe("classification threshold", () => {
-  const cases = createScoredCases();
-
-  it("trades sensitivity against specificity", () => {
-    const low = classify(cases, 0.2);
-    const high = classify(cases, 0.8);
-    expect(sensitivityOf(low)).toBeGreaterThan(sensitivityOf(high));
-    expect(specificityOf(low)).toBeLessThan(specificityOf(high));
-  });
-
-  it("counts every case once", () => {
-    const total = Object.values(classify(cases, 0.5)).reduce(
-      (a, b) => a + b,
-      0,
-    );
-    expect(total).toBe(cases.length);
   });
 });

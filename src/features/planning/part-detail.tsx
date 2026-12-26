@@ -2,20 +2,21 @@
 
 import { Minus, Plus } from "lucide-react";
 import dynamic from "next/dynamic";
-import { useId } from "react";
+import { useId, useMemo } from "react";
 import { WhenNear } from "@/components/ui/when-near";
 import { cn } from "@/lib/cn";
 import { formatEuro } from "@/lib/money";
 import type { ForecastMethod } from "@/lib/planning/forecast";
 import {
-  chanceOfEnough,
+  assessOrder,
+  findEarlyShortage,
   type OrderPlan,
   type PlanSettings,
 } from "@/lib/planning/order";
 import type { PlannedPart } from "@/lib/planning/parts";
-import { DemandDistribution } from "./demand-distribution";
 import { METHODS } from "./methods";
 import type { Prediction } from "./predictions";
+import { weekLabel, WeekOutlook } from "./week-outlook";
 
 /** Keeps room for a chart that is still loading. */
 function Reserved() {
@@ -111,6 +112,7 @@ interface PartDetailProps {
   plan: OrderPlan;
   /** Quantity on the proposal, which a person may have changed. */
   quantity: number;
+  settings: PlanSettings;
   replaySettings: PlanSettings;
   onQuantityChange: (quantity: number) => void;
   onMethodChange: (method: ForecastMethod) => void;
@@ -122,22 +124,40 @@ export function PartDetail({
   prediction,
   plan,
   quantity,
+  settings,
   replaySettings,
   onQuantityChange,
   onMethodChange,
 }: PartDetailProps) {
-  const { totals, available } = plan;
-  const withOrder = chanceOfEnough(totals, available + quantity);
-  const withoutOrder = chanceOfEnough(totals, available);
+  const { futures } = prediction.forecast;
+  const { withOrder, without, early } = useMemo(() => {
+    const assess = (pieces: number) =>
+      assessOrder(part, futures, plan, settings, pieces);
+    return {
+      withOrder: assess(quantity),
+      without: assess(0),
+      early: findEarlyShortage(part, futures, plan, settings),
+    };
+  }, [futures, part, plan, quantity, settings]);
+  const onTheWay = part.incoming
+    .map(
+      ({ quantity: pieces, week }) =>
+        `${pieces}, week of ${weekLabel(week + settings.delayWeeks)}`,
+    )
+    .join("; ");
   const facts = [
-    { term: "Weeks to cover", detail: String(plan.weeks) },
-    { term: "Expected use", detail: oneDecimal.format(plan.expected) },
+    { term: "On the shelf", detail: String(part.stock) },
+    { term: "On the way", detail: onTheWay || "Nothing" },
     {
-      term: "Needed to be sure enough",
-      detail: String(plan.target),
+      term: `Expected use in ${plan.weeks} weeks`,
+      detail: oneDecimal.format(plan.expected),
     },
-    { term: "In stock and on order", detail: String(available) },
+    { term: "Needed, before whole packs", detail: String(plan.needed) },
     { term: "Pack size", detail: String(part.packSize) },
+    {
+      term: "Pieces short on average",
+      detail: oneDecimal.format(withOrder.averageShort),
+    },
   ];
   const stepClass =
     "grid size-10 place-items-center rounded-control border border-line-strong transition-colors hover:border-ink-soft disabled:cursor-not-allowed disabled:opacity-50";
@@ -196,9 +216,19 @@ export function PartDetail({
             </div>
             <p className="mt-4" aria-live="polite">
               {quantity > 0
-                ? `Enough in ${outOf100(withOrder)} simulated futures. Without this order, in ${outOf100(withoutOrder)}.`
-                : `The stock is enough in ${outOf100(withoutOrder)} simulated futures.`}
+                ? `Arrives in the week of ${weekLabel(plan.arrivalWeek)}. From then on, enough in ${outOf100(withOrder.enoughAfter)} simulated futures. Without this order, in ${outOf100(without.enoughAfter)}.`
+                : `An order would arrive in the week of ${weekLabel(plan.arrivalWeek)}. From then on, there is enough in ${outOf100(without.enoughAfter)} simulated futures without it.`}
             </p>
+            {early ? (
+              <p className="mt-4 border-l-2 border-bad pl-4">
+                <strong className="font-medium">
+                  An earlier delivery is needed.
+                </strong>{" "}
+                Before the week of {weekLabel(plan.arrivalWeek)}, a piece is
+                missing in {outOf100(early.chance)} futures, from the week of{" "}
+                {weekLabel(early.week)}. A larger order does not change that.
+              </p>
+            ) : null}
             <dl className="mt-5 grid grid-cols-[1fr_auto] gap-y-2 text-sm">
               {facts.map(({ term, detail }) => (
                 <div key={term} className="contents">
@@ -209,13 +239,16 @@ export function PartDetail({
             </dl>
           </div>
           <div>
-            <h3 className="mb-3 heading">
-              Use in the next {plan.weeks} weeks, simulated 2,000 times
+            <h3 className="mb-1 heading">
+              The next {plan.weeks} weeks, simulated 2,000 times
             </h3>
-            <DemandDistribution
-              totals={totals}
-              available={available}
+            <WeekOutlook
+              part={part}
+              plan={plan}
+              delayWeeks={settings.delayWeeks}
               quantity={quantity}
+              without={without}
+              withOrder={withOrder}
             />
           </div>
         </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SignalList } from "@/components/signal-list";
 import { Button } from "@/components/ui/button";
 import { Segmented } from "@/components/ui/segmented";
@@ -111,15 +111,35 @@ function ReviewItem({ line, erp }: { line: BankLine; erp: Erp }) {
   );
 }
 
-function InvoiceTable({ erp }: { erp: Erp }) {
+function InvoiceTable({
+  erp,
+  highlightedId,
+}: {
+  erp: Erp;
+  highlightedId: string | null;
+}) {
   const { state } = erp;
-  const [filter, setFilter] = useState<"open" | "paid" | "credit">("open");
+  const highlighted = state.invoices.find(({ id }) => id === highlightedId);
+  const [filter, setFilter] = useState<"open" | "paid" | "credit">(
+    highlighted && invoiceStatus(state, highlighted) === "paid"
+      ? "paid"
+      : "open",
+  );
+  const rowRef = useRef<HTMLTableRowElement>(null);
+
+  // The visitor came here for this one document, so the focus goes there too.
+  useEffect(() => rowRef.current?.focus(), []);
 
   const isShown = (invoice: Invoice) => {
     if (filter === "credit") return invoice.kind === "credit-note";
     return (invoiceStatus(state, invoice) === "paid") === (filter === "paid");
   };
   const matches = state.invoices.filter(isShown);
+  const rows = matches.slice(0, TABLE_LIMIT);
+  // An older invoice can fall outside the most recent ones.
+  if (highlighted && matches.includes(highlighted)) {
+    if (!rows.includes(highlighted)) rows.unshift(highlighted);
+  }
 
   return (
     <div>
@@ -151,10 +171,19 @@ function InvoiceTable({ erp }: { erp: Erp }) {
             </tr>
           </thead>
           <tbody>
-            {matches.slice(0, TABLE_LIMIT).map((invoice) => {
+            {rows.map((invoice) => {
               const status = invoiceStatus(state, invoice);
               return (
-                <tr key={invoice.id} className="border-b border-line">
+                <tr
+                  key={invoice.id}
+                  ref={invoice.id === highlightedId ? rowRef : undefined}
+                  tabIndex={invoice.id === highlightedId ? -1 : undefined}
+                  className={cn(
+                    "border-b border-line",
+                    invoice.id === highlightedId &&
+                      "bg-surface-hover outline-1 -outline-offset-1 outline-accent",
+                  )}
+                >
                   <td className="py-2.5">
                     {invoice.number}
                     <span className="block text-sm text-ink-soft">
@@ -269,12 +298,18 @@ function TransactionTable({ erp }: { erp: Erp }) {
   );
 }
 
-export function Finance({ erp }: { erp: Erp }) {
+export function Finance({
+  erp,
+  highlightedId,
+}: {
+  erp: Erp;
+  highlightedId: string | null;
+}) {
   const queue = unmatchedLines(erp.state);
   const [view, setView] = useState<"documents" | "transactions">("documents");
 
   return (
-    <div className="grid gap-x-10 gap-y-10 lg:grid-cols-[1fr_1.3fr]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
       <section>
         <h3 className="text-lg heading">Payments to match</h3>
         <p className="mt-1 mb-4 text-sm text-ink-soft">
@@ -304,7 +339,7 @@ export function Finance({ erp }: { erp: Erp }) {
           ]}
         />
         <div className={cn(view !== "documents" && "hidden")}>
-          <InvoiceTable erp={erp} />
+          <InvoiceTable erp={erp} highlightedId={highlightedId} />
         </div>
         <div className={cn(view !== "transactions" && "hidden")}>
           <TransactionTable erp={erp} />

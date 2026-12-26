@@ -5,7 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Field, SelectField } from "@/components/ui/field";
 import { Status } from "@/components/ui/status";
 import { formatDate } from "@/lib/dates";
+import { describeSale, invoiceOfVehicle } from "@/lib/erp/effects";
 import {
+  type ErpState,
   type Vehicle,
   VEHICLE_LOCATIONS,
   VEHICLE_STATUSES,
@@ -16,25 +18,37 @@ import { formatEuro, parseEuro, toDecimalString } from "@/lib/money";
 import { vehicleTone } from "./tones";
 import type { Erp } from "./use-erp";
 
-export function VehicleForm({ vehicle, erp }: { vehicle: Vehicle; erp: Erp }) {
+interface VehicleFormProps {
+  vehicle: Vehicle;
+  erp: Erp;
+  hint: string | null;
+  onOpenInvoice: (id: string) => void;
+}
+
+export function VehicleForm({
+  vehicle,
+  erp,
+  hint,
+  onOpenInvoice,
+}: VehicleFormProps) {
   const [price, setPrice] = useState(toDecimalString(vehicle.price));
   const [mileage, setMileage] = useState(String(vehicle.mileageKm));
   const [location, setLocation] = useState(vehicle.location);
   const [status, setStatus] = useState(vehicle.status);
   const [hasSubmitted, setHasSubmitted] = useState(false);
+  const [beforeSale, setBeforeSale] = useState<ErpState | null>(null);
 
   const isLocked = vehicle.status === "sold";
   const parsedPrice = parseEuro(price);
   const parsedMileage = /^\d+$/.test(mileage.trim()) ? Number(mileage) : null;
-  const invoice = erp.state.invoices.find(
-    ({ vehicleId }) => vehicleId === vehicle.id,
-  );
+  const invoice = invoiceOfVehicle(erp.state, vehicle.id);
 
   async function save(event: FormEvent) {
     event.preventDefault();
     setHasSubmitted(true);
     if (parsedPrice === null || parsedMileage === null) return;
-    await erp.run({
+    const before = erp.state;
+    const isSaved = await erp.run({
       type: "update-vehicle",
       vehicleId: vehicle.id,
       changes: {
@@ -44,10 +58,14 @@ export function VehicleForm({ vehicle, erp }: { vehicle: Vehicle; erp: Erp }) {
         status,
       },
     });
+    if (isSaved && status === "sold") setBeforeSale(before);
   }
 
   return (
     <div className="grid gap-6">
+      {hint && !isLocked ? (
+        <p className="border-l-2 border-accent pl-4">{hint}</p>
+      ) : null}
       <dl className="grid grid-cols-2 gap-4 text-[0.9375rem]">
         {[
           ["Stock number", vehicle.stockNumber],
@@ -80,6 +98,52 @@ export function VehicleForm({ vehicle, erp }: { vehicle: Vehicle; erp: Erp }) {
               : null}
             A correction would need a credit note.
           </p>
+          {beforeSale ? (
+            <table className="mt-6 w-full text-left text-[0.9375rem]">
+              <caption className="mb-1 text-left heading">
+                What this one save changed
+              </caption>
+              <thead className="text-sm text-ink-soft">
+                <tr className="border-b border-line">
+                  <th scope="col" className="py-2 font-normal">
+                    Record
+                  </th>
+                  <th scope="col" className="py-2 pl-3 font-normal">
+                    Before
+                  </th>
+                  <th scope="col" className="py-2 pl-3 font-normal">
+                    After
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {describeSale(beforeSale, erp.state, vehicle.id).map(
+                  ({ label, before, after }) => (
+                    <tr key={label} className="border-b border-line">
+                      <th scope="row" className="py-2.5 font-normal">
+                        {label}
+                      </th>
+                      <td className="py-2.5 pl-3 text-ink-soft tabular-nums">
+                        {before}
+                      </td>
+                      <td className="py-2.5 pl-3 font-medium tabular-nums">
+                        {after}
+                      </td>
+                    </tr>
+                  ),
+                )}
+              </tbody>
+            </table>
+          ) : null}
+          {invoice ? (
+            <Button
+              className="mt-5"
+              variant="secondary"
+              onClick={() => onOpenInvoice(invoice.id)}
+            >
+              Open {invoice.number} in Finance
+            </Button>
+          ) : null}
         </div>
       ) : (
         <form

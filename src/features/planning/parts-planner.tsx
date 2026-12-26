@@ -9,7 +9,11 @@ import { Status } from "@/components/ui/status";
 import { cn } from "@/lib/cn";
 import { type Cents, formatEuro, sumCents } from "@/lib/money";
 import type { ForecastMethod } from "@/lib/planning/forecast";
-import { type PlanSettings, planOrder } from "@/lib/planning/order";
+import {
+  findEarlyShortage,
+  type PlanSettings,
+  planOrder,
+} from "@/lib/planning/order";
 import { createPlannedParts } from "@/lib/planning/parts";
 import { PartDetail } from "./part-detail";
 import { predict } from "./predictions";
@@ -82,17 +86,25 @@ export function PartsPlanner() {
   const rows = useMemo(
     () =>
       baseParts.map((base) => {
-        const ordered = orders.reduce(
-          (total, { quantities }) => total + (quantities[base.id] ?? 0),
-          0,
+        const approved = orders.flatMap(({ quantities }) =>
+          quantities[base.id]
+            ? [{ quantity: quantities[base.id], week: base.leadTimeWeeks }]
+            : [],
         );
-        const part = { ...base, onOrder: base.onOrder + ordered };
+        const part = { ...base, incoming: [...base.incoming, ...approved] };
         const prediction = predict(part, methods[part.id]);
         const plan = planOrder(part, prediction.forecast, settings);
         return {
           part,
           prediction,
           plan,
+          isLate:
+            findEarlyShortage(
+              part,
+              prediction.forecast.futures,
+              plan,
+              settings,
+            ) !== null,
           quantity: changes[part.id] ?? plan.quantity,
         };
       }),
@@ -161,7 +173,7 @@ export function PartsPlanner() {
         <Slider
           label="Wanted certainty"
           display={`${Math.round(settings.serviceLevel * 100)}%`}
-          hint="Chance that the stock lasts"
+          hint="Chance that the order lasts until the next one"
           min={80}
           max={99}
           value={Math.round(settings.serviceLevel * 100)}
@@ -211,7 +223,7 @@ export function PartsPlanner() {
           aria-label="Parts"
           className="border-line max-lg:grid max-lg:border-b sm:max-lg:grid-cols-2 lg:border-r"
         >
-          {rows.map(({ part, plan, quantity }) => (
+          {rows.map(({ part, plan, isLate, quantity }) => (
             <li key={part.id} className="border-b border-line">
               <button
                 type="button"
@@ -234,11 +246,17 @@ export function PartsPlanner() {
                 </span>
                 <span className="text-sm text-ink-soft">
                   {part.stock} in stock
-                  {part.onOrder > 0 ? `, ${part.onOrder} coming` : ""}
+                  {part.incoming.length > 0
+                    ? `, ${part.incoming.reduce((total, delivery) => total + delivery.quantity, 0)} coming`
+                    : ""}
                 </span>
-                <Status tone={plan.quantity > 0 ? "warn" : "good"}>
-                  {plan.quantity > 0 ? "order" : "enough"}
-                </Status>
+                {isLate ? (
+                  <Status tone="bad">needed earlier</Status>
+                ) : (
+                  <Status tone={plan.quantity > 0 ? "warn" : "good"}>
+                    {plan.quantity > 0 ? "order" : "enough"}
+                  </Status>
+                )}
               </button>
             </li>
           ))}
@@ -250,6 +268,7 @@ export function PartsPlanner() {
             prediction={selected.prediction}
             plan={selected.plan}
             quantity={selected.quantity}
+            settings={settings}
             replaySettings={deferredSettings}
             onQuantityChange={(quantity) =>
               setChanges({ ...changes, [selected.part.id]: quantity })

@@ -12,6 +12,7 @@ import {
   findConflicts,
   nextDsaturStep,
   type NodeId,
+  solveInOrder,
   solveWithDsatur,
 } from "@/lib/graph/colouring";
 import { GRAPH_PRESETS } from "@/lib/graph/presets";
@@ -260,8 +261,9 @@ export function GraphDemo() {
           <div>
             <h3 className="heading">Let the algorithm help</h3>
             <p className="mt-1 text-sm text-ink-soft">
-              DSATUR colours the most constrained node first. It continues from
-              the colours you have already placed.
+              DSATUR colours the most constrained node first. The simple way
+              takes the nodes as they are listed and can end up with more
+              colours.
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               <Button
@@ -280,6 +282,16 @@ export function GraphDemo() {
                 }}
               >
                 Solve from scratch
+              </Button>
+              <Button
+                size="small"
+                variant="secondary"
+                onClick={() => {
+                  setColouring(solveInOrder(graph));
+                  setNote("");
+                }}
+              >
+                Solve the simple way
               </Button>
             </div>
           </div>

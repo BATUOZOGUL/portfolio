@@ -1,30 +1,29 @@
+import results from "./lab-results.json";
+
 /**
- * Measured with the real program on 25 December 2026, PostgreSQL 18.7.
- * Copied from docs/lab-results.json in the payout-ledger repository.
+ * Measured with the real program. The JSON file is an unchanged copy of
+ * docs/lab-results.json in the payout-ledger repository.
  */
-export const LAB_RESULTS = [
-  {
-    accident: "The same bank line is uploaded twice at the same moment",
-    rounds: 200,
-    usualWrong: 200,
-    ledgerWrong: 0,
-  },
-  {
-    accident: "Two people use one payment for two invoices",
-    rounds: 200,
-    usualWrong: 200,
-    ledgerWrong: 0,
-  },
-  {
-    accident: "An answer gets lost and the request is sent again",
-    rounds: 200,
-    usualWrong: 200,
-    ledgerWrong: 0,
-  },
-  {
-    accident: "The program is killed at a random moment",
-    rounds: 40,
-    usualWrong: 22,
-    ledgerWrong: 0,
-  },
-] as const;
+const ACCIDENTS: Record<string, string> = {
+  same_file_twice: "The same bank line is uploaded twice at the same moment",
+  two_people_one_payment: "Two people use one payment for two invoices",
+  lost_answer: "An answer gets lost and the request is sent again",
+  killed: "The program is killed at a random moment",
+};
+
+export const LAB_RESULTS = results.accidents.map(
+  ({ name, rounds, usual_wrong, ledger_wrong }) => ({
+    accident: ACCIDENTS[name],
+    rounds,
+    usualWrong: usual_wrong,
+    ledgerWrong: ledger_wrong,
+  }),
+);
+
+export const LAB_SETUP = {
+  measuredOn: results.measured_on,
+  postgres: results.postgres,
+  rounds: LAB_RESULTS.reduce((total, { rounds }) => total + rounds, 0),
+  source:
+    "https://github.com/BATUOZOGUL/payout-ledger/blob/main/docs/lab-results.json",
+};

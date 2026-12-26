@@ -79,6 +79,16 @@ export function nextDsaturStep(
   };
 }
 
+/** Colours the nodes in the order of the list, without looking ahead. */
+export function solveInOrder(graph: Graph): Colouring {
+  let colouring: Colouring = {};
+  for (const { id } of graph.nodes) {
+    const colour = smallestFreeColour(graph, id, colouring);
+    colouring = { ...colouring, [id]: colour };
+  }
+  return colouring;
+}
+
 export function solveWithDsatur(graph: Graph): Colouring {
   let colouring: Colouring = {};
   let step = nextDsaturStep(graph, colouring);

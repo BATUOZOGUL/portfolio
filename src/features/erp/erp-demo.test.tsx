@@ -22,6 +22,41 @@ describe("ERP demonstration", () => {
     expect(screen.getByText(/of 44$/)).toBeInTheDocument();
   });
 
+  it("guides a sale from the motorcycle to its invoice", async () => {
+    const user = userEvent.setup();
+    render(<ErpDemo />);
+    await user.click(screen.getByRole("button", { name: "Try a sale" }));
+    const drawer = within(await screen.findByRole("dialog"));
+    await user.selectOptions(drawer.getByLabelText("Status"), "sold");
+    await user.click(drawer.getByRole("button", { name: "Save changes" }));
+
+    await drawer.findByText("What this one save changed", {}, PATIENCE);
+    await user.click(
+      drawer.getByRole("button", { name: "Open INV-3001 in Finance" }),
+    );
+    expect(screen.getByRole("tab", { name: /Finance/ })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    const row = screen.getByText("INV-3001").closest("tr")!;
+    expect(row).toHaveFocus();
+    expect(within(row).getByText("open")).toBeInTheDocument();
+  });
+
+  it("guides through a shortage and follows the records", async () => {
+    const user = userEvent.setup();
+    render(<ErpDemo />);
+    await user.click(
+      screen.getByRole("button", { name: "Resolve a parts shortage" }),
+    );
+    expect(screen.getByText(/The system refuses/)).toBeInTheDocument();
+    const part = screen
+      .getByRole("button", { name: /Rear tyre/ })
+      .closest("li")!;
+    await user.click(within(part).getByRole("button", { name: "Receive" }));
+    await screen.findByText(/The parts are there/, {}, PATIENCE);
+  });
+
   it("refuses a job without parts, then completes it after a delivery", async () => {
     const user = userEvent.setup();
     render(<ErpDemo />);

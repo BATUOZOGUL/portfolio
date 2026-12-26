@@ -5,6 +5,7 @@ import {
   projectMetadata,
   Showcase,
 } from "@/components/project/project-page";
+import { ThesisResults } from "@/components/project/thesis-results";
 import { LupiDiagram } from "@/features/lupi/lupi-diagram";
 
 export const metadata = projectMetadata("scania-machine-learning");
@@ -100,6 +101,27 @@ export default function LupiPage() {
         />
       </Chapter>
 
+      <Chapter title="Results">
+        <div className="text-ink">
+          <ThesisResults />
+        </div>
+        <p>
+          The two measures answer different questions, so compare within a row
+          and not between rows. The figures come from the code on GitHub, which
+          gives the same scores for the support vector machines as my thesis and
+          slightly different ones for the student models.
+        </p>
+        <p>
+          For the trucks I also gave the student model fewer sensors, step by
+          step. With a teacher it scored higher in 31 of 36 comparisons, by less
+          than 0.01 on average. The number of sensors mattered far more.
+        </p>
+        <p>
+          Everything was measured with one split of the data and one random
+          seed. Differences in the third decimal can be chance.
+        </p>
+      </Chapter>
+
       <Chapter title="Technical challenges">
         <PointList
           points={[
@@ -127,8 +149,8 @@ export default function LupiPage() {
         </p>
         <p>
           What matters is whether the extra information matches what the model
-          can express later. The thesis describes the experiments and figures in
-          full. I am happy to talk through them.
+          can express later. Repeating every comparison with several splits
+          would show which differences remain.
         </p>
       </Chapter>
     </ProjectPage>

@@ -29,11 +29,25 @@ function uniqueSorted(values: string[]) {
   return [...new Set(values)].sort();
 }
 
-export function Inventory({ erp }: { erp: Erp }) {
+interface InventoryProps {
+  erp: Erp;
+  /** What to try next, shown above the form. */
+  hint: string | null;
+  openVehicleId: string | null;
+  onOpenVehicle: (id: string | null) => void;
+  onOpenInvoice: (id: string) => void;
+}
+
+export function Inventory({
+  erp,
+  hint,
+  openVehicleId,
+  onOpenVehicle,
+  onOpenInvoice,
+}: InventoryProps) {
   const { vehicles } = erp.state;
   const [query, setQuery] = useState(INITIAL_QUERY);
   const [page, setPage] = useState(0);
-  const [openVehicleId, setOpenVehicleId] = useState<string | null>(null);
 
   const matches = queryVehicles(vehicles, query);
   const pageCount = Math.max(1, Math.ceil(matches.length / PAGE_SIZE));
@@ -198,7 +212,7 @@ export function Inventory({ erp }: { erp: Erp }) {
                   <td className="py-3">
                     <button
                       type="button"
-                      onClick={() => setOpenVehicleId(vehicle.id)}
+                      onClick={() => onOpenVehicle(vehicle.id)}
                       className="text-left font-medium after:absolute after:inset-0"
                     >
                       {vehicle.brand} {vehicle.model}
@@ -259,10 +273,16 @@ export function Inventory({ erp }: { erp: Erp }) {
             : "Motorcycle"
         }
         isOpen={openVehicle !== undefined}
-        onClose={() => setOpenVehicleId(null)}
+        onClose={() => onOpenVehicle(null)}
       >
         {openVehicle ? (
-          <VehicleForm key={openVehicle.id} vehicle={openVehicle} erp={erp} />
+          <VehicleForm
+            key={openVehicle.id}
+            vehicle={openVehicle}
+            erp={erp}
+            hint={hint}
+            onOpenInvoice={onOpenInvoice}
+          />
         ) : null}
       </Drawer>
     </div>

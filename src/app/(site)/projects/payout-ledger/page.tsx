@@ -1,4 +1,6 @@
 import { LabTable } from "@/components/project/lab-table";
+import { LAB_SETUP } from "@/content/lab";
+import { formatDate } from "@/lib/dates";
 import {
   Chapter,
   PointList,
@@ -46,9 +48,22 @@ export default function PayoutLedgerPage() {
           <LabTable />
         </div>
         <p>
+          In {LAB_SETUP.rounds} rounds the ledger never ended with wrong books.
+          That covers these four accidents and no others. After a kill it sent 4
+          events a second time. That is by design: each event has a fixed
+          number, and a receiver has to ignore a number it already knows.
+        </p>
+        <p>
           In the first two rows, both requests start at exactly the same moment.
           In daily use that is rare, which is why the usual way can pass its
           tests and fail later.
+        </p>
+        <p className="text-sm">
+          Measured on {formatDate(LAB_SETUP.measuredOn)} with PostgreSQL{" "}
+          {LAB_SETUP.postgres}.{" "}
+          <a href={LAB_SETUP.source} className="text-link">
+            Raw results
+          </a>
         </p>
       </Chapter>
 
@@ -69,7 +84,7 @@ export default function PayoutLedgerPage() {
             },
             {
               title: "Sending twice is safe",
-              text: "The answer to a request is stored together with the work. The same request gets the same answer and does nothing new.",
+              text: "The answer to a request is stored together with the work. The same request gets the same answer and does nothing new. Two different requests for one payment are another matter: the first wins and the second is refused.",
             },
           ]}
         />

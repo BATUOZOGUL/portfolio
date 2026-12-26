@@ -91,7 +91,7 @@ function compareAmounts(
     passed,
     detail: passed
       ? formatEuro(actual)
-      : `Calculated ${formatEuro(expected)}, document says ${formatEuro(actual)}`,
+      : `Calculated ${formatEuro(expected)}, document says ${formatEuro(actual)}. That is ${formatEuro(Math.abs(actual - expected))} too ${actual < expected ? "low" : "high"}. Compare it with the document.`,
   };
 }
 

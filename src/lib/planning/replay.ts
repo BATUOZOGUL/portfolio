@@ -5,13 +5,12 @@ import {
   type ForecastMethod,
 } from "./forecast";
 import {
-  coverTotals,
   coverWeeks,
+  planOrder,
   type PlanSettings,
-  quantile,
   simulateFutures,
 } from "./order";
-import { type PlannedPart, WEEKS_PER_YEAR } from "./parts";
+import { type Delivery, type PlannedPart, WEEKS_PER_YEAR } from "./parts";
 
 const REPLAY_RUNS = 400;
 /** The rule of thumb: keep one and a half times the average use. */
@@ -25,14 +24,21 @@ export interface ReplayResult {
   averageStock: number;
 }
 
+interface OrderMoment {
+  week: number;
+  stock: number;
+  /** Deliveries on their way, with weeks counted from this moment. */
+  incoming: Delivery[];
+}
+
 interface RunOptions {
   demand: readonly number[];
   leadTimeWeeks: number;
   orderEveryWeeks: number;
   packSize: number;
   startStock: number;
-  /** Level to fill up to, decided at the start of the given week. */
-  targetAt: (week: number) => number;
+  /** Pieces to order at the start of the given week, before rounding to packs. */
+  orderAt: (moment: OrderMoment) => number;
 }
 
 /** Runs one ordering rule against demand that really occurred in the data. */
@@ -41,24 +47,22 @@ export function runPolicy(options: RunOptions): ReplayResult {
   const arrivals = new Map<number, number>();
   const stockByWeek: number[] = [];
   let stock = options.startStock;
-  let inTransit = 0;
   let weeksShort = 0;
   let piecesShort = 0;
 
   demand.forEach((used, week) => {
-    const arriving = arrivals.get(week) ?? 0;
-    stock += arriving;
-    inTransit -= arriving;
+    stock += arrivals.get(week) ?? 0;
+    arrivals.delete(week);
 
     if (week % orderEveryWeeks === 0) {
-      const missing = options.targetAt(week) - stock - inTransit;
-      const quantity = Math.ceil(Math.max(0, missing) / packSize) * packSize;
-      if (leadTimeWeeks === 0) {
-        stock += quantity;
-      } else if (quantity > 0) {
-        arrivals.set(week + leadTimeWeeks, quantity);
-        inTransit += quantity;
-      }
+      const incoming = [...arrivals].map(([arrival, quantity]) => ({
+        quantity,
+        week: arrival - week,
+      }));
+      const wanted = Math.max(0, options.orderAt({ week, stock, incoming }));
+      const quantity = Math.ceil(wanted / packSize) * packSize;
+      if (leadTimeWeeks === 0) stock += quantity;
+      else if (quantity > 0) arrivals.set(week + leadTimeWeeks, quantity);
     }
 
     // A piece that is not on the shelf is counted as short and not delivered later.
@@ -115,10 +119,15 @@ export function replayYear(
   return {
     method,
     fixedLevel,
-    fixed: runPolicy({ ...shared, targetAt: () => fixedLevel }),
+    fixed: runPolicy({
+      ...shared,
+      orderAt: ({ stock, incoming }) =>
+        fixedLevel -
+        incoming.reduce((total, { quantity }) => total + quantity, stock),
+    }),
     planner: runPolicy({
       ...shared,
-      targetAt: (week) => {
+      orderAt: ({ week, stock, incoming }) => {
         const expected = forecast(
           method,
           part.demand.slice(0, start + week),
@@ -130,7 +139,12 @@ export function replayYear(
           900 + week,
           REPLAY_RUNS,
         );
-        return quantile(coverTotals(futures, weeks), settings.serviceLevel);
+        // The delay is already part of the weeks of the deliveries here.
+        return planOrder(
+          { ...part, stock, incoming, leadTimeWeeks: shared.leadTimeWeeks },
+          { expected, futures },
+          { ...settings, delayWeeks: 0 },
+        ).needed;
       },
     }),
   };

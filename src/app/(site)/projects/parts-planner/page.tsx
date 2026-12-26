@@ -29,7 +29,7 @@ export default function PartsPlannerPage() {
       <Showcase
         demo="parts-planner"
         title="Plan the next order"
-        intro="Ask for more certainty, let the suppliers deliver late, or overrule the suggestion, and see what happens to the chance of running out."
+        intro="Ask for more certainty, let the suppliers deliver late, or overrule the suggestion, and see in which week the shelf may be empty."
       >
         <LazyDemo slug="parts-planner" />
       </Showcase>
@@ -39,15 +39,19 @@ export default function PartsPlannerPage() {
           points={[
             {
               title: "Test the forecast before using it",
-              text: "Four methods forecast every week of the past year, each time with only the data from before that week. The one with the smallest miss is suggested, and you can choose another.",
+              text: "At every week of the past year, four methods forecast the four weeks that follow, with only the data from before. The one with the smallest miss is suggested, and you can choose another.",
             },
             {
               title: "Simulate, because an average is not enough",
               text: "Ordering the expected use would leave the shelf empty about half of the time. The planner draws 2,000 possible futures. How far they spread follows from the errors that the method made in the test.",
             },
             {
-              title: "Count the weeks that matter",
-              text: "An order has to last until the next one arrives. That is the delivery time plus the time until the next order moment.",
+              title: "Follow the shelf week by week",
+              text: "First the delivery of a week comes in, then the work takes its parts. A total over the whole period would hide a shelf that is empty this week and full again in three.",
+            },
+            {
+              title: "Say what an order cannot solve",
+              text: "An order placed today arrives after the delivery time and has to last until the next one. When the shelf may be empty before that, the planner asks for an earlier delivery instead of a larger order.",
             },
             {
               title: "Order whole packs, after approval",
@@ -57,12 +61,29 @@ export default function PartsPlannerPage() {
         />
       </Chapter>
 
+      <Chapter title="A mistake I corrected">
+        <p>
+          The first version compared the total use of a period with all pieces
+          on the shelf and on their way. Take 5 pieces in stock, 20 that arrive
+          in the third week and a use of 7 per week. The total of 25 covers the
+          21 pieces needed, so that version called it enough. In reality the
+          first week is already 2 pieces short.
+        </p>
+        <p>
+          The planner now follows every week. That example is one of its tests.
+        </p>
+      </Chapter>
+
       <Chapter title="What it does not know">
         <PointList
           points={[
             {
               title: "The data is generated",
               text: "Season, growth and rare use were put into the data on purpose. Finding them again shows that the methods work as intended. It says nothing about savings in a real workshop.",
+            },
+            {
+              title: "A missed sale is gone",
+              text: "Work that finds no part is counted as short and does not come back later. In a real workshop some customers would wait.",
             },
             {
               title: "Planned work is ignored",

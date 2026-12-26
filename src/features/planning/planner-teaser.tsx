@@ -1,10 +1,14 @@
 "use client";
 
 import { useId, useState } from "react";
-import { planOrder } from "@/lib/planning/order";
+import {
+  assessOrder,
+  type PlanSettings,
+  planOrder,
+} from "@/lib/planning/order";
 import { createPlannedParts } from "@/lib/planning/parts";
-import { DemandDistribution } from "./demand-distribution";
 import { predict } from "./predictions";
+import { WeekOutlook } from "./week-outlook";
 
 /** One part and one slider of the planner, to understand it at a glance. */
 export function PlannerTeaser() {
@@ -14,20 +18,26 @@ export function PlannerTeaser() {
     const [battery] = createPlannedParts(["battery"]);
     return { part: battery, prediction: predict(battery) };
   });
-  const plan = planOrder(part, prediction.forecast, {
+  const settings: PlanSettings = {
     serviceLevel: certainty / 100,
     delayWeeks: 0,
     orderEveryWeeks: 2,
-  });
+  };
+  const { futures } = prediction.forecast;
+  const plan = planOrder(part, prediction.forecast, settings);
+  const coming = part.incoming.reduce(
+    (total, { quantity }) => total + quantity,
+    0,
+  );
 
   return (
     <>
       <p className="heading">
-        {part.stock} batteries in stock, {part.onOrder} on their way
+        {part.stock} batteries in stock, {coming} on their way
       </p>
       <div className="mt-4 flex items-baseline justify-between gap-4">
         <label htmlFor={sliderId} className="text-ink-soft">
-          How sure do you want to be that they last?
+          How sure do you want to be that the order lasts?
         </label>
         <output htmlFor={sliderId} className="font-medium tabular-nums">
           {certainty}%
@@ -46,10 +56,13 @@ export function PlannerTeaser() {
       <p aria-live="polite" className="mt-3 mb-6 text-2xl heading">
         Order {plan.quantity} {plan.quantity === 1 ? "piece" : "pieces"}
       </p>
-      <DemandDistribution
-        totals={plan.totals}
-        available={plan.available}
+      <WeekOutlook
+        part={part}
+        plan={plan}
+        delayWeeks={0}
         quantity={plan.quantity}
+        without={assessOrder(part, futures, plan, settings, 0)}
+        withOrder={assessOrder(part, futures, plan, settings, plan.quantity)}
       />
     </>
   );

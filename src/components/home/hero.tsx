@@ -30,8 +30,11 @@ export function Hero() {
             {profile.introduction}
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/#work" className={buttonClass("primary")}>
-              Explore my work
+            <Link
+              href="/demo/dealership-erp"
+              className={buttonClass("primary")}
+            >
+              Try the ERP demo
             </Link>
             <a
               href={profile.cvPath}
