@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { profile } from "@/content/profile";
-import { projects } from "@/content/projects";
 
 export function SiteFooter() {
   return (
@@ -10,16 +9,24 @@ export function SiteFooter() {
           <p className="text-lg heading">{profile.name}</p>
           <p className="mt-2 text-ink-soft">{profile.statement}</p>
         </div>
-        <nav aria-label="Projects">
-          <h2 className="heading">Projects</h2>
+        <nav aria-label="Site">
+          <h2 className="heading">Site</h2>
           <ul className="mt-3 grid gap-2 text-[0.9375rem] text-ink-soft">
-            {projects.map(({ slug, title }) => (
-              <li key={slug}>
-                <Link href={`/projects/${slug}`} className="hover:text-ink">
-                  {title}
-                </Link>
-              </li>
-            ))}
+            <li>
+              <Link href="/projects" className="hover:text-ink">
+                All projects and demos
+              </Link>
+            </li>
+            <li>
+              <Link href="/#experience" className="hover:text-ink">
+                Experience
+              </Link>
+            </li>
+            <li>
+              <Link href="/#about" className="hover:text-ink">
+                About
+              </Link>
+            </li>
           </ul>
         </nav>
         <nav aria-label="Contact and links">

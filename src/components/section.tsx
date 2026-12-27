@@ -20,7 +20,7 @@ export function Section({
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className={cn("py-16 md:py-24", className)}
+      className={cn("py-14 md:py-20", className)}
     >
       <div className="page-width">
         <h2
@@ -32,7 +32,7 @@ export function Section({
         {intro ? (
           <p className="mt-4 max-w-[62ch] text-lg text-ink-soft">{intro}</p>
         ) : null}
-        <div className="mt-10 md:mt-12">{children}</div>
+        <div className="mt-9 md:mt-10">{children}</div>
       </div>
     </section>
   );

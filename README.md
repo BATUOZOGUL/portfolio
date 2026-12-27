@@ -25,7 +25,7 @@ Every demonstration runs in the browser with synthetic data. Nothing connects to
 | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | ![Dashboard of the miniature ERP](docs/screenshots/erp-demo.png) | ![Review of an invoice with an incorrect total](docs/screenshots/document-demo.png) |
 
-Every demonstration also opens full screen under `/demo/<project>`.
+Every project page starts with four short answers: the problem, the key decision, the result and the limit. Every demonstration also opens full screen under `/demo/<project>`.
 
 ![Parts planner with the chance of a shortage per week, forecast methods and an order proposal](docs/screenshots/parts-planner.png)
 
@@ -102,7 +102,7 @@ Work on a branch and open a pull request. GitHub Actions runs `npm run check` fo
 npm test
 ```
 
-The logic tests cover the ERP commands, invoice validation, payment matching, the colouring algorithms, the forecasts, the order planning and the data generators. The component tests go through each demonstration, for example by correcting a wrong invoice total and approving it. A content test checks that every project has a page, that skills point to existing projects and that the CV is present.
+The logic tests cover the ERP commands, invoice validation, payment matching, the colouring algorithms, the forecasts, the order planning and the data generators. The component tests go through each demonstration, for example by correcting a wrong invoice total and approving it. A content test checks that every project has a page, that the CV is present and that the summary of the payout ledger repeats the measured numbers.
 
 Before release, all pages were also checked with axe in a real browser, on desktop and mobile, in both themes. It found no violations.
 
@@ -110,8 +110,8 @@ Lighthouse, measured three times per page with mobile settings on a local produc
 
 | Page                        | Performance, mobile |
 | --------------------------- | ------------------- |
-| Home                        | 100                 |
-| Dealership ERP              | 99 to 100           |
+| Home                        | 99 to 100           |
+| Dealership ERP              | 98 to 100           |
 | Dealership ERP, full screen | 90 to 92            |
 | Parts planner, full screen  | 92 to 94            |
 

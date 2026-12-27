@@ -1,17 +1,16 @@
 import Link from "next/link";
 import { ContactDetails } from "@/components/contact-details";
-import { DemoPreviews } from "@/components/home/demo-previews";
 import { EventRipple } from "@/components/home/event-ripple";
-import { ExperienceTimeline } from "@/components/home/experience-timeline";
+import { Experience } from "@/components/home/experience";
+import { FeatureSection } from "@/components/home/feature-section";
 import { Hero } from "@/components/home/hero";
-import { LedgerFeature } from "@/components/home/ledger-feature";
-import { PlannerFeature } from "@/components/home/planner-feature";
-import { SelectedProjects } from "@/components/home/selected-projects";
-import { SkillsTable } from "@/components/home/skills-table";
+import { MoreProjects } from "@/components/home/more-projects";
+import { PlannerFigure } from "@/components/home/planner-figure";
+import { Skills } from "@/components/home/skills";
 import { JsonLd } from "@/components/json-ld";
+import { LabTable } from "@/components/project/lab-table";
 import { Section } from "@/components/section";
 import { buttonClass } from "@/components/ui/button";
-import { education } from "@/content/experience";
 import { profile, siteUrl } from "@/content/profile";
 import { getProject } from "@/content/projects";
 
@@ -28,7 +27,7 @@ const personData = {
 };
 
 export default function HomePage() {
-  const erp = getProject("dealership-erp");
+  const { repository } = getProject("payout-ledger");
   const [lead, ...paragraphs] = profile.about;
 
   return (
@@ -36,67 +35,115 @@ export default function HomePage() {
       <JsonLd data={personData} />
       <Hero />
 
-      <Section
+      <FeatureSection
         id="work"
         title="One system for the whole dealership"
-        intro="At ARN Motors in Apeldoorn I develop an integrated management system that connects motorcycle inventory, accounting records, workshop spare parts and reporting."
-      >
-        <div className="grid items-start gap-12 lg:grid-cols-[1fr_1.45fr] lg:gap-16">
-          <div>
-            <p className="text-lg">
-              A dealership runs on processes that touch each other all day.
-              Handled in separate tools, the same fact has to be entered several
-              times, and nobody is sure which copy is right.
-            </p>
-            <p className="mt-5 text-ink-soft">
-              I work directly with the staff, translate what they need into
-              features, and develop them end to end: the relationships between
-              modules, the database, the backend, the integrations and the
-              screens people use.
-            </p>
-            <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-1 text-[0.9375rem]">
-              {erp.technologies.map((technology) => (
-                <li key={technology}>{technology}</li>
-              ))}
-            </ul>
-            <Link
-              href="/projects/dealership-erp"
-              className={buttonClass("primary", "regular", "mt-8")}
-            >
+        actions={
+          <>
+            <Link href="/projects/dealership-erp" className={buttonClass()}>
               Read the case study
             </Link>
-          </div>
-          <EventRipple />
-        </div>
-      </Section>
-
-      <Section
-        id="demos"
-        title="Try the software, not a screenshot"
-        intro="Production systems and real records stay private. I rebuilt the ideas behind them as working demonstrations with invented data."
-        className="border-y border-line bg-raised"
+            <Link
+              href="/demo/dealership-erp"
+              className={buttonClass("secondary")}
+            >
+              Open the demo
+            </Link>
+          </>
+        }
+        figure={<EventRipple />}
       >
-        <DemoPreviews />
-      </Section>
+        <p>
+          At ARN Motors I develop one system for motorcycle inventory,
+          accounting records, workshop spare parts and reporting.
+        </p>
+        <p>
+          In separate tools, the same fact has to be entered several times, and
+          nobody is sure which copy is right. I work directly with the staff and
+          develop what they need end to end, from the database to the screens.
+        </p>
+        <p>
+          The real system stays private. The demo is a miniature with invented
+          data.
+        </p>
+      </FeatureSection>
 
-      <Section
+      <FeatureSection
         id="ledger"
         title="What if it goes wrong?"
-        intro="Payout Ledger matches payments to invoices. I caused four accidents on purpose, in the usual kind of program and in this one, and counted how often the books were wrong."
-        className="border-t border-line bg-raised"
+        className="bg-raised"
+        actions={
+          <>
+            <Link href="/projects/payout-ledger" className={buttonClass()}>
+              How it stays right
+            </Link>
+            <Link
+              href="/demo/payout-ledger"
+              className={buttonClass("secondary")}
+            >
+              Cause a collision
+            </Link>
+            <a href={repository} className={buttonClass("quiet")}>
+              Code on GitHub
+            </a>
+          </>
+        }
+        figure={<LabTable />}
       >
-        <LedgerFeature />
-      </Section>
+        <p>
+          Payout Ledger matches payments to invoices, also when requests repeat,
+          collide or stop halfway.
+        </p>
+        <p>
+          I caused four accidents on purpose, in the usual kind of program and
+          in this one, and counted how often the books were wrong.
+        </p>
+      </FeatureSection>
+
+      <FeatureSection
+        id="planner"
+        title="How many parts are enough?"
+        actions={
+          <>
+            <Link href="/projects/parts-planner" className={buttonClass()}>
+              How it works
+            </Link>
+            <Link
+              href="/demo/parts-planner"
+              className={buttonClass("secondary")}
+            >
+              Open the planner
+            </Link>
+          </>
+        }
+        figure={<PlannerFigure />}
+      >
+        <p>
+          The Parts Demand Planner forecasts what a workshop will use and
+          proposes what to order.
+        </p>
+        <p>
+          It follows the shelf week by week in 2,000 simulated futures. My first
+          version only compared totals and missed a shelf that was empty in the
+          first week.
+        </p>
+        <p>Made for this portfolio, with generated data.</p>
+      </FeatureSection>
 
       <Section
         id="projects"
-        title="Research and data projects"
+        title="More projects"
         className="border-t border-line"
       >
-        <div className="grid gap-12 lg:gap-16">
-          <PlannerFeature />
-          <SelectedProjects />
-        </div>
+        <MoreProjects />
+      </Section>
+
+      <Section
+        id="experience"
+        title="Experience"
+        className="border-t border-line bg-raised"
+      >
+        <Experience />
       </Section>
 
       <section
@@ -111,73 +158,19 @@ export default function HomePage() {
           >
             About me
           </h2>
-          <div className="max-w-[64ch]">
-            <p className="text-xl leading-relaxed">{lead}</p>
-            {paragraphs.map((paragraph) => (
-              <p key={paragraph} className="mt-5 text-lg text-ink-soft">
-                {paragraph}
-              </p>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <Section
-        id="experience"
-        title="Experience"
-        className="border-t border-line bg-raised"
-      >
-        <ExperienceTimeline />
-      </Section>
-
-      <Section
-        id="skills"
-        title="What I work with, and where I used it"
-        intro="No percentages. Each entry says in which setting I used it."
-      >
-        <SkillsTable />
-      </Section>
-
-      <section
-        id="education"
-        aria-labelledby="education-title"
-        className="border-t border-line py-16 md:py-20"
-      >
-        <div className="page-width grid gap-x-16 gap-y-10 lg:grid-cols-[4fr_7fr]">
-          <h2
-            id="education-title"
-            className="text-[2rem] display md:text-[2.75rem]"
-          >
-            Education
-          </h2>
-          <div className="grid gap-10">
-            <ul>
-              {education.map((school) => (
-                <li
-                  key={school.name}
-                  className="grid gap-x-8 gap-y-1 border-t border-line py-5 last:border-b sm:grid-cols-[1fr_auto]"
-                >
-                  <h3 className="text-xl heading">{school.name}</h3>
-                  <p className="text-ink-soft sm:text-right">{school.period}</p>
-                  <p>{school.qualification}</p>
-                  <p className="text-ink-soft sm:text-right">{school.place}</p>
-                </li>
+          <div>
+            <div className="max-w-[64ch]">
+              <p className="text-xl leading-relaxed">{lead}</p>
+              {paragraphs.map((paragraph) => (
+                <p key={paragraph} className="mt-5 text-lg text-ink-soft">
+                  {paragraph}
+                </p>
               ))}
-            </ul>
-            <dl className="grid gap-6 sm:grid-cols-2">
-              <div>
-                <dt className="heading">Languages</dt>
-                {profile.languages.map(({ name, level }) => (
-                  <dd key={name} className="mt-1">
-                    {name}, <span className="text-ink-soft">{level}</span>
-                  </dd>
-                ))}
-              </div>
-              <div>
-                <dt className="heading">Outside work</dt>
-                <dd className="mt-1">{profile.interests}</dd>
-              </div>
-            </dl>
+            </div>
+            <h3 id="skills" className="mt-12 mb-4 text-xl heading">
+              What I work with, and where I used it
+            </h3>
+            <Skills />
           </div>
         </div>
       </section>
