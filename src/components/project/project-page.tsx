@@ -36,6 +36,12 @@ export function ProjectPage({ slug, demoLabel, children }: ProjectPageProps) {
     { term: "Period", detail: project.period },
     { term: "Type", detail: describeKind(project) },
   ].filter(({ detail }) => detail !== null);
+  const brief = [
+    { term: "Problem", detail: project.brief.problem },
+    { term: "Key decision", detail: project.brief.decision },
+    { term: "Result", detail: project.brief.result },
+    { term: "Limit", detail: project.brief.limit },
+  ];
 
   return (
     <article>
@@ -60,15 +66,28 @@ export function ProjectPage({ slug, demoLabel, children }: ProjectPageProps) {
               Code on GitHub
             </a>
           ) : null}
+          {project.decisions ? (
+            <a href={project.decisions} className={buttonClass("quiet")}>
+              Decisions and what they cost
+            </a>
+          ) : null}
         </div>
-        <dl className="mt-12 grid gap-x-8 gap-y-5 border-t border-line pt-6 sm:grid-cols-2 lg:grid-cols-4">
+        <dl className="mt-12 grid gap-x-8 gap-y-6 border-t border-line pt-6 sm:grid-cols-2 lg:grid-cols-4">
+          {brief.map(({ term, detail }) => (
+            <div key={term}>
+              <dt className="heading text-accent">{term}</dt>
+              <dd className="mt-1.5 max-w-[44ch]">{detail}</dd>
+            </div>
+          ))}
+        </dl>
+        <dl className="mt-8 grid grid-cols-2 gap-x-8 gap-y-5 border-t border-line pt-6 lg:grid-cols-4">
           {facts.map(({ term, detail }) => (
             <div key={term}>
               <dt className="text-sm text-ink-soft">{term}</dt>
               <dd className="mt-0.5">{detail}</dd>
             </div>
           ))}
-          <div className="sm:col-span-2 lg:col-span-4">
+          <div className="col-span-2 lg:col-span-4">
             <dt className="text-sm text-ink-soft">Technologies and topics</dt>
             <dd className="mt-0.5">{project.technologies.join(", ")}</dd>
           </div>

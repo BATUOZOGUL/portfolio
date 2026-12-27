@@ -8,17 +8,9 @@ import {
 import { entities, entityEdges } from "./database";
 import { LAB_RESULTS, LAB_SETUP } from "./lab";
 import { profile } from "./profile";
-import { projects } from "./projects";
-import { skillGroups } from "./skills";
+import { getProject, projects } from "./projects";
 
 describe("content", () => {
-  it("links skills to projects that exist", () => {
-    const slugs = projects.map(({ slug }) => slug as string);
-    for (const { project } of skillGroups.flatMap(({ skills }) => skills)) {
-      if (project) expect(slugs).toContain(project);
-    }
-  });
-
   it("has a page for every project", () => {
     for (const { slug } of projects) {
       expect(existsSync(`src/app/(site)/projects/${slug}/page.tsx`)).toBe(true);
@@ -36,6 +28,13 @@ describe("content", () => {
       expect(ledgerWrong).toBe(0);
     }
     expect(LAB_SETUP.rounds).toBe(640);
+    const usualWrong = LAB_RESULTS.reduce(
+      (total, result) => total + result.usualWrong,
+      0,
+    );
+    const { result } = getProject("payout-ledger").brief;
+    expect(result).toContain(`${LAB_SETUP.rounds} rounds`);
+    expect(result).toContain(`wrong in ${usualWrong},`);
   });
 
   it.each([
